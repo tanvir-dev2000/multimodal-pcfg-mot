@@ -1,1 +1,118 @@
-# multimodal-pcfg-mot
+# Multimodal PCFG Tracklet Stitching for Occlusion-Robust CCTV Multi-Object Tracking
+
+**Course:** CSE713 — Advanced Syntactic Pattern Recognition (Fall 2026)  
+**Author:** Tanvir Rahman (`1000065114`, Group 11)  
+**Faculty:** Annajiat Rasel
+
+This repository holds the reproducible notebooks, local GPU training scripts, trained Dhaka acoustic context symbolizer, CVAT MOT 1.1 draft tooling, and Multimodal Probabilistic Context-Free Grammar (PCFG) tracklet-stitching prototype for Dhaka traffic CCTV tracking under severe occlusion and same-class overlap ("multi impersonation").
+
+---
+
+## Repository Layout
+
+```text
+multimodal-pcfg-mot/
+├── prototype/                             # Pure-Python core MOT + PCFG engine
+│   ├── mot_io.py                          # MOT 1.1 I/O, tracklet extraction, CVAT 1.1 zip exporter
+│   ├── symbolizer.py                      # Visual kinematics + Dhaka 4 kHz audio symbolizer
+│   ├── pcfg_stitcher.py                   # CNF CKY Viterbi PCFG stitcher, Hungarian conflict resolver, SVG/ASCII parse trees
+│   ├── baselines.py                       # Kalman, 1st-Order Markov, Trigram (N-Gram), and 3-State HMM baselines
+│   └── mot_metrics.py                     # HOTA, DetA, AssA, IDF1, MOTA, IDSW, SameClass_IDSW, Frag
+├── scripts/
+│   ├── train_yolo_3070.py                 # Local CUDA (RTX 3070 / 8 GB VRAM) YOLO benchmark + 5-fold CV + Eigen-CAM
+│   ├── generate_cvat_mot_drafts.py        # 10 FPS clip trimmer + ByteTrack CVAT MOT 1.1 draft zip generator
+│   ├── run_pcfg_prototype.py              # End-to-end PCFG stitcher, baseline comparison, SVG trees & side-by-side MP4 demo
+│   ├── build_eda_notebook.py              # Generator for notebooks/CSE713_EDA.ipynb
+│   ├── build_audio_train_notebook.py      # Generator for notebooks/CSE713_Audio_Train.ipynb
+│   ├── build_yolo_kaggle_notebook.py      # Generator for notebooks/CSE713_YOLO_Kaggle_Train.ipynb
+│   └── build_prototype_notebook.py        # Generator for notebooks/CSE713_MOT_Draft_and_PCFG_Prototype.ipynb
+├── notebooks/
+│   ├── CSE713_EDA.ipynb                   # Multimodal EDA (ODS_New/BNVD, DMP CCTV, NoisySoundBD, ESC-50)
+│   ├── CSE713_Audio_Train.ipynb           # Dhaka 4 kHz audio classifier (5 models, 5-fold CV, ESC-50 ablation, SHAP/LIME)
+│   ├── CSE713_YOLO_Kaggle_Train.ipynb     # Kaggle T4x2 YOLO11s/YOLO12s/YOLO26s + 5-fold CV + Eigen-CAM notebook
+│   └── CSE713_MOT_Draft_and_PCFG_Prototype.ipynb  # Colab GPU CVAT draft + PCFG prototype + Gradio demo
+├── models/audio/
+│   ├── dhaka_audio_symbolizer.joblib      # Trained 4 kHz low-pass RandomForest Dhaka audio symbolizer (2.8 MB)
+│   └── acoustic_symbolizer_config.json    # Discrete PCFG acoustic token config (-20.06 dBFS split)
+├── kaggle_package/
+│   └── ods_cleaned_splits.zip             # 17,326 cleaned BNVD labels (0 out-of-bounds) + leak-free 5-fold splits
+├── docs/
+│   ├── EDA_Summary_Report.md              # Verified EDA findings (visual, CCTV shift, occlusion matrix, audio)
+│   ├── Audio_Training_Summary.md          # Verified audio training, ESC-50 4 kHz ablation, and SHAP/LIME results
+│   └── eda_tables/                        # Shortlisted 25s DMP CVAT windows & 17x17 IoU occlusion matrix
+├── tests/
+│   └── test_pcfg_prototype.py             # Stdlib unit tests & synthetic Dhaka occlusion benchmark
+├── run_3070.ps1                           # One-command Windows RTX 3070 setup & YOLO training launcher
+└── requirements.txt
+```
+
+---
+
+## Completed Milestones & Key Results
+
+### 1. Multimodal EDA (`docs/EDA_Summary_Report.md`)
+- **Vehicle Dataset (`ODS_New` / BNVD):** `17,326` valid images, `81,542` boxes across 17 Bangladeshi vehicle classes (`10.69x` imbalance). Cleaned `1,324` out-of-bounds boxes, `20` invalid box rows, and the `'Pickup\t'` class typo. Built leak-free pHash sequence-grouped 5-fold CV splits (`0` shared scenes, `PSI <= 0.0108`).
+- **Occlusion & Multi-Impersonation Audit:** `520` high-overlap (`IoU > 0.3`) pairs across `431` images; **25.0% (`130` pairs)** are same-class overlaps plus `123` `Car`–`MPV` overlaps.
+- **DMP CCTV Domain Shift:** Severe visual shift between `ODS_New` and DMP CCTV (`Contrast PSI = 9.62`, `Saturation PSI = 8.01`, $p < 10^{-28}$), motivating CCTV-adapted HSV/erasing YOLO augmentation.
+- **Dhaka Audio (`NoisySoundBD` + `ESC-50`):** `775` valid Dhaka `.m4a` clips (`287` construction, `261` misc, `227` traffic) split by temporal recording blocks (`PSI <= 0.00014`). Mel-spectrogram inspection revealed a ~4.5 kHz narrowband cutoff in traffic clips, motivating a 4 kHz Butterworth low-pass filter.
+
+### 2. Dhaka Acoustic Context Classifier (`docs/Audio_Training_Summary.md`)
+- **5-Fold Temporal-Block CV (5 Models, 4 kHz Filtered, 95 features):**
+  - **RandomForest (Winner):** `0.9203` Macro-F1 (`95% CI [0.8794, 0.9611]`), `92.26%` Accuracy, `0.9823` Macro ROC-AUC, `0.78 ms/clip`. Statistically outperformed Logistic Regression (`+4.18%` Macro-F1, paired *t*-test `p = 0.0151`).
+- **Untouched 15% Dhaka Test (`n = 116`):** `85.34%` Accuracy, `0.8536` Macro-F1, `0.9585` Macro ROC-AUC (`traffic` F1 = `0.9014`, AUC = `0.989`).
+- **Controlled 4 kHz vs. 11 kHz Ablation on Unseen `ESC-50` (`n = 240`):**
+  - 4 kHz Low-Pass Filtered: Traffic-vs-Misc AUC **`0.7308`** `[0.6698, 0.7892]`, F1 **`0.5641`**
+  - Unfiltered Full-Band (11 kHz): Traffic-vs-Misc AUC `0.6899`, F1 `0.4941` (`+4.09 pp` AUC, `+7.00 pp` F1 gain from filtering).
+- **XAI:** Global SHAP + local LIME verified broadband flatness (`spec_flatness_mean`) for construction, upper MFCC peaks for horns/traffic, and low energy (`rms_db_mean` / `mfcc_1`) for ambient clips.
+
+---
+
+## Quick Start on Your RTX 3070 PC
+
+Clone the repository and run the one-command launcher (auto-installs PyTorch CUDA `cu124` + Ultralytics, auto-downloads public BNVD images via `kagglehub` if not supplied locally, uses 8 GB VRAM-safe batch sizes `16` / `12`, and runs Stage A 4-model benchmark + Stage B 5-fold CV with Fold-0 reuse + Held-Out Test + Eigen-CAM in ~1.2–1.5 hours):
+
+```powershell
+git clone https://github.com/tanvir-dev2000/multimodal-pcfg-mot.git
+cd multimodal-pcfg-mot
+.\run_3070.ps1
+```
+
+If you already have `ODS_New/images` on disk, pass its path directly to skip downloading:
+
+```powershell
+.\run_3070.ps1 -ImagesPath "D:\path\to\ODS_New\images" -Epochs 15 -CvEpochs 15
+```
+
+All outputs are saved under `yolo_outputs/`:
+- `yolo_outputs/best_weights/yolo26s_dhaka_best.pt`
+- `yolo_outputs/tables/*.csv`
+- `yolo_outputs/figures/*.svg` / `.pdf` / `.png`
+- `yolo_outputs/YOLO_Training_Summary.md`
+
+---
+
+## Running the CVAT MOT Draft Generator & PCFG Prototype
+
+1. **Run unit tests and synthetic Dhaka occlusion benchmark (no GPU or external packages required):**
+   ```powershell
+   python tests/test_pcfg_prototype.py
+   ```
+2. **Generate 10 FPS trimmed clips & CVAT `MOT 1.1` draft zips using your trained Dhaka YOLO26s checkpoint:**
+   ```powershell
+   python scripts/generate_cvat_mot_drafts.py `
+     --weights yolo_outputs/best_weights/yolo26s_dhaka_best.pt `
+     --videos-dir path/to/DMP_Videos `
+     --shortlist docs/eda_tables/12_dmp_candidate_cvat_clips.csv `
+     --out-dir prototype_outputs/cvat_drafts
+   ```
+3. **Run Multimodal PCFG stitching, baseline comparisons, SVG parse trees & side-by-side comparison video:**
+   ```powershell
+   python scripts/run_pcfg_prototype.py `
+     --raw-mot prototype_outputs/cvat_drafts/<seq>/<seq>_bytetrack_raw.txt `
+     --video prototype_outputs/cvat_drafts/<seq>/<seq>_10fps.mp4 `
+     --audio-dir path/to/NoisySoundBD/traffic `
+     --audio-model models/audio/dhaka_audio_symbolizer.joblib `
+     --out-dir prototype_outputs/pcfg_run `
+     --interpolate
+   ```
+   Pass `--gt-mot path/to/cvat_verified_gt.txt` to compute `HOTA`, `AssA`, `IDF1`, `MOTA`, `IDSW`, `SameClass_IDSW`, and `Frag` across all 7 tracking/stitching methods.

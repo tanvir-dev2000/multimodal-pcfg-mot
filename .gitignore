@@ -1,0 +1,45 @@
+# Python / Virtual Environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv*/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Raw third-party datasets & large CCTV video files (stored on Google Drive / Kaggle)
+/Audio/
+/DMP_Videos/
+/Kaggle_Dataset/
+/data/
+/local_work/
+kaggle_package/staging/
+
+# Heavy intermediate YOLO run folders (keep exported tables, figures, summary, and best_weights/)
+yolo_outputs/yolo_runs/
+yolo_outputs/heldout_test_eval/
+prototype_outputs/
+
+# Large media & binary caches
+*.mp4
+*.avi
+*.mov
+*.m4a
+*.wav
+*.mp3
+*.parquet
+*.onnx
+*.engine
+
+# Credentials & environment secrets
+.env
+*.pem
+*.key
+kaggle.json
+client_secret*.json
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

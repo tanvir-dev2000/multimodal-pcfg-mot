@@ -1,0 +1,18 @@
+{
+  "best_model": "RandomForest",
+  "model_file": "dhaka_audio_symbolizer.joblib",
+  "lowpass_hz": 4000.0,
+  "target_sr": 22050,
+  "traffic_high_rms_db_threshold": -20.057,
+  "symbols": [
+    "A_TRAFFIC_HIGH",
+    "A_TRAFFIC_MOD",
+    "A_CONSTRUCTION",
+    "A_AMBIENT"
+  ],
+  "classes": [
+    "construction_industry",
+    "misc",
+    "traffic"
+  ]
+}

@@ -1,0 +1,8 @@
+Video,Channel,Start_Sec,End_Sec,Window_Mean_Motion,Window_Mean_Brightness,Note
+ch091_20250901163218.mp4,ch091,21.4,46.4,23.73,126.05,Top-1 high-activity 25s window
+ch092_20250901161832.mp4,ch092,0.0,25.0,12.82,131.77,Top-1 high-activity 25s window
+ch092_20250901162500.mp4,ch092,11.4,36.5,13.59,140.27,Top-1 high-activity 25s window
+ch093_20250901152012_002.mp4,ch093,361.3,386.3,26.47,121.58,Top-1 high-activity 25s window
+ch093_20250901152012_002.mp4,ch093,666.8,691.8,26.23,120.42,Top-2 high-activity 25s window
+ch095_20250927171010_011.mp4,ch095,93.9,118.9,44.43,115.45,Top-1 high-activity 25s window
+ch095_20250927171010_011.mp4,ch095,1902.7,1927.7,42.35,114.51,Top-2 high-activity 25s window
