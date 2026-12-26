@@ -69,19 +69,24 @@ multimodal-pcfg-mot/
 
 ## Quick Start on Your RTX 3070 PC
 
-Clone the repository and run the one-command launcher (auto-installs PyTorch CUDA `cu124` + Ultralytics, auto-downloads public BNVD images via `kagglehub` if not supplied locally, uses 8 GB VRAM-safe batch sizes `16` / `12`, and runs Stage A 4-model benchmark + Stage B 5-fold CV with Fold-0 reuse + Held-Out Test + Eigen-CAM in ~1.2–1.5 hours):
+Clone the repository and run the one-command launcher (auto-installs PyTorch CUDA `cu124` + Ultralytics, auto-downloads public BNVD images via `kagglehub` if not supplied locally, uses 8 GB VRAM-safe batch sizes `16` / `12`, and runs Stage A 4-model benchmark + Stage B 5-fold CV with Fold-0 reuse + Held-Out Test + Eigen-CAM in ~1.0–1.4 hours):
 
+**Linux (Bash):**
+```bash
+git clone https://github.com/tanvir-dev2000/multimodal-pcfg-mot.git
+cd multimodal-pcfg-mot
+chmod +x run_3070.sh
+./run_3070.sh
+```
+*(Pass `--images /path/to/ODS_New/images` if you already have the images locally, or override `--epochs 20 --cv-epochs 20`.)*
+
+**Windows (PowerShell):**
 ```powershell
 git clone https://github.com/tanvir-dev2000/multimodal-pcfg-mot.git
 cd multimodal-pcfg-mot
 .\run_3070.ps1
 ```
-
-If you already have `ODS_New/images` on disk, pass its path directly to skip downloading:
-
-```powershell
-.\run_3070.ps1 -ImagesPath "D:\path\to\ODS_New\images" -Epochs 15 -CvEpochs 15
-```
+*(Pass `-ImagesPath "D:\path\to\ODS_New\images"` if already on disk.)*
 
 All outputs are saved under `yolo_outputs/`:
 - `yolo_outputs/best_weights/yolo26s_dhaka_best.pt`
