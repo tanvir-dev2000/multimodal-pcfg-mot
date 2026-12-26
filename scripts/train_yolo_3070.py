@@ -552,13 +552,26 @@ def main() -> None:
     save_fig(fig, "fig03_heldout_test_per_class_and_weather")
 
     # --- STAGE D: Eigen-CAM Visual XAI ---
+    xai_samples = []
+    crowded = test_manifest[test_manifest["source_group"] == "numeric"].sort_values("num_objects", ascending=False)
+    if len(crowded):
+        xai_samples.append(("Clear Crowded", clean_img_dir / crowded.iloc[0]["filename"]))
+    for grp in ["rainy", "Foggy_Image", "Foggy Taton"]:
+        sub = test_manifest[test_manifest["source_group"] == grp].sort_values("num_objects", ascending=False)
+        if len(sub):
+            xai_samples.append((grp, clean_img_dir / sub.iloc[0]["filename"]))
+
+    if xai_samples:
+        _ = best_model.predict(str(xai_samples[0][1]), imgsz=args.imgsz, conf=0.30, device=device, verbose=False)
+    live_seq = best_model.predictor.model.model.model if getattr(best_model, "predictor", None) else best_model.model.model
+
     def compute_eigencam(img_path: Path):
         orig_bgr = cv2.imread(str(img_path))
         orig_rgb = cv2.cvtColor(orig_bgr, cv2.COLOR_BGR2RGB)
         h, w = orig_rgb.shape[:2]
         activations = []
         hooks = []
-        for layer in list(best_model.model.model)[-5:-1]:
+        for layer in list(live_seq)[-6:-1]:
             def _hook(m, inp, out):
                 t = out[0] if isinstance(out, (tuple, list)) else out
                 if isinstance(t, torch.Tensor) and t.ndim == 4 and t.shape[2] >= 8 and t.shape[3] >= 8:
@@ -585,15 +598,6 @@ def main() -> None:
         cam = (cam - cam.min()) / (cam.max() - cam.min() + 1e-8)
         heatmap_rgb = cv2.cvtColor(cv2.applyColorMap(np.uint8(255 * cv2.resize(cam, (w, h))), cv2.COLORMAP_JET), cv2.COLOR_BGR2RGB)
         return det_rgb, cv2.addWeighted(orig_rgb, 0.55, heatmap_rgb, 0.45, 0)
-
-    xai_samples = []
-    crowded = test_manifest[test_manifest["source_group"] == "numeric"].sort_values("num_objects", ascending=False)
-    if len(crowded):
-        xai_samples.append(("Clear Crowded", clean_img_dir / crowded.iloc[0]["filename"]))
-    for grp in ["rainy", "Foggy_Image", "Foggy Taton"]:
-        sub = test_manifest[test_manifest["source_group"] == grp].sort_values("num_objects", ascending=False)
-        if len(sub):
-            xai_samples.append((grp, clean_img_dir / sub.iloc[0]["filename"]))
 
     fig, axes = plt.subplots(len(xai_samples), 2, figsize=(13, 3.8 * len(xai_samples)), squeeze=False)
     for i, (lbl, ipath) in enumerate(xai_samples):

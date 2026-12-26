@@ -1,0 +1,6 @@
+Run,Model,mAP50,mAP50_95,Precision,Recall,F1,Inf_ms,Total_ms,FPS,Model_MB,Train_Min,Best_Weights,Fold
+cv5_yolo26s_cctv_fold0,yolo26s,0.7651,0.5644,0.7623,0.6899,0.7243,2.45,3.05,328.0,19.37,,/home/tanvi/repos/multimodal-pcfg-mot/yolo_outputs/yolo_runs/cv5_yolo26s_cctv_fold0/weights/best.pt,0
+cv5_yolo26s_cctv_fold1,yolo26s,0.817,0.5822,0.7899,0.7642,0.7768,2.46,3.05,327.8,19.37,25.53,/home/tanvi/repos/multimodal-pcfg-mot/yolo_outputs/yolo_runs/cv5_yolo26s_cctv_fold1/weights/best.pt,1
+cv5_yolo26s_cctv_fold2,yolo26s,0.8124,0.5832,0.7816,0.7533,0.7672,2.53,3.11,321.6,19.38,26.14,/home/tanvi/repos/multimodal-pcfg-mot/yolo_outputs/yolo_runs/cv5_yolo26s_cctv_fold2/weights/best.pt,2
+cv5_yolo26s_cctv_fold3,yolo26s,0.8202,0.5872,0.787,0.7672,0.777,2.45,3.05,327.9,19.37,25.49,/home/tanvi/repos/multimodal-pcfg-mot/yolo_outputs/yolo_runs/cv5_yolo26s_cctv_fold3/weights/best.pt,3
+cv5_yolo26s_cctv_fold4,yolo26s,0.8245,0.597,0.7835,0.7664,0.7749,2.39,2.97,337.3,19.37,24.5,/home/tanvi/repos/multimodal-pcfg-mot/yolo_outputs/yolo_runs/cv5_yolo26s_cctv_fold4/weights/best.pt,4

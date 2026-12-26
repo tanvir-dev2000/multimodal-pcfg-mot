@@ -1,0 +1,2 @@
+Split,Images,mAP50,mAP50_95,Precision,Recall,F1,Inf_ms
+"Held-Out Test (All 2,601 images)",2601,0.7806,0.5606,0.7547,0.7363,0.7454,2.38

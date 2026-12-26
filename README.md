@@ -65,6 +65,21 @@ multimodal-pcfg-mot/
   - Unfiltered Full-Band (11 kHz): Traffic-vs-Misc AUC `0.6899`, F1 `0.4941` (`+4.09 pp` AUC, `+7.00 pp` F1 gain from filtering).
 - **XAI:** Global SHAP + local LIME verified broadband flatness (`spec_flatness_mean`) for construction, upper MFCC peaks for horns/traffic, and low energy (`rms_db_mean` / `mfcc_1`) for ambient clips.
 
+### 3. Dhaka Vehicle Detector (`docs/YOLO_Training_Summary.md`, `notebooks/CSE713_YOLO_Results_Executed.ipynb`)
+- **Stage A Fold-0 Benchmark (15 epochs, RTX 3070):**
+  - `YOLO26s` (Default): **`0.7787` mAP@50**, **`0.5922` mAP@50:95**, `302.8 FPS` (`2.68 ms`), `19.4 MB`
+  - `YOLO12s` (Default): `0.7706` mAP@50, `0.5789` mAP@50:95, `255.0 FPS` (`3.33 ms`)
+  - `YOLO11s` (Default): `0.7663` mAP@50, `0.5760` mAP@50:95, `329.3 FPS` (`2.43 ms`)
+  - `YOLO26s` (CCTV-Aug): `0.7651` mAP@50, `0.5644` mAP@50:95, `327.4 FPS` (`2.45 ms`) — no statistically significant drop on clean `ODS_New` (paired *t*-test `p = 0.1027`) while regularizing for shifted DMP CCTV.
+- **Stage B 5-Fold Sequence-Grouped CV (`YOLO26s` CCTV-Adapted):**
+  - **mAP@50:** **`0.8078 ± 0.0243`** (`95% CI [0.7777, 0.8380]`)
+  - **mAP@50:95:** **`0.5828 ± 0.0118`** (`95% CI [0.5681, 0.5975]`)
+  - **F1:** **`0.7640 ± 0.0226`** (`95% CI [0.7360, 0.7921]`) | **`328.5 FPS`** (`2.46 ms`)
+- **Stage C Untouched 15% Held-Out Test (`2,601` images):**
+  - Overall: **`0.7806` mAP@50**, **`0.5606` mAP@50:95**, **`0.7454` F1** (`PowerTiller 0.969`, `Leguna 0.926`, `CNG 0.913`, `Rickshaw 0.902`, `Car 0.891`, `Bus 0.878`).
+  - Weather breakdown: Clear (`numeric`, `n=2,319`) `0.7903` mAP@50 vs. `Foggy Taton` (`n=70`) `0.6780` vs. `rainy` (`n=211`) `0.6004`.
+- **Stage D Visual XAI:** Eigen-CAM overlays across clear crowded, rainy, and foggy test frames (`yolo_outputs/figures/fig04_yolo26s_eigencam_xai_grid.svg`).
+
 ---
 
 ## Quick Start on Your RTX 3070 PC

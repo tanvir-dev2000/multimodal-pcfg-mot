@@ -1,0 +1,5 @@
+Run,Model,mAP50,mAP50_95,Precision,Recall,F1,Inf_ms,Total_ms,FPS,Model_MB,Train_Min,Best_Weights
+stageA_yolo26s_default,yolo26s,0.7787,0.5922,0.7812,0.7007,0.7388,2.68,3.3,302.8,19.37,25.12,/home/tanvi/repos/multimodal-pcfg-mot/yolo_outputs/yolo_runs/stageA_yolo26s_default/weights/best.pt
+stageA_yolo12s_default,yolo12s,0.7706,0.5789,0.7689,0.7049,0.7355,3.33,3.92,255.0,18.05,30.46,/home/tanvi/repos/multimodal-pcfg-mot/yolo_outputs/yolo_runs/stageA_yolo12s_default/weights/best.pt
+stageA_yolo11s_default,yolo11s,0.7663,0.576,0.7678,0.7002,0.7324,2.43,3.04,329.3,18.27,21.47,/home/tanvi/repos/multimodal-pcfg-mot/yolo_outputs/yolo_runs/stageA_yolo11s_default/weights/best.pt
+stageA_yolo26s_cctv_aug,yolo26s,0.7651,0.5644,0.7623,0.6899,0.7243,2.45,3.05,327.4,19.37,26.78,/home/tanvi/repos/multimodal-pcfg-mot/yolo_outputs/yolo_runs/stageA_yolo26s_cctv_aug/weights/best.pt

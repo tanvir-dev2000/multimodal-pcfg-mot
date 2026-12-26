@@ -1,0 +1,2 @@
+Comparison,Mean_Diff,Paired_t_stat,Paired_t_p,Wilcoxon_p
+YOLO26s (CCTV Aug) vs. YOLO26s (Default Aug) — 17-class AP@50,-0.01364,-1.7311,0.10268,0.063828
