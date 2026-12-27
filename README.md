@@ -80,6 +80,13 @@ multimodal-pcfg-mot/
   - Weather breakdown: Clear (`numeric`, `n=2,319`) `0.7903` mAP@50 vs. `Foggy Taton` (`n=70`) `0.6780` vs. `rainy` (`n=211`) `0.6004`.
 - **Stage D Visual XAI:** Eigen-CAM overlays across clear crowded, rainy, and foggy test frames (`yolo_outputs/figures/fig04_yolo26s_eigencam_xai_grid.svg`).
 
+### 4. Human-Verified Dhaka CCTV MOT & 4-Fold Leave-One-Camera-Out CV (`docs/PCFG_LOCO_CV_Summary.md`)
+- **Ground Truth:** `6` sequences across all `4` DMP CCTV cameras (`ch091`, `ch092`, `ch093` center pole, `ch095` yellow-box junction; `9,870` boxes, `107` manually verified occlusion pairs).
+- **4-Fold Leave-One-Camera-Out CV (`LOCO-CV`, all MLE probabilities & thresholds fit strictly on the 3 training cameras):**
+  - **Multimodal PCFG (LOCO-CV MLE, Ours):** Highest overall **`IDF1 = 94.97%`** (`95% CI [89.48, 100.46]`) and highest **`Stitch F1 = 47.4%`**, reducing total ID switches from **`32 → 17` (`-46.9%`)** and same-class multi-impersonation ID switches from **`17 → 9` (`-47.1%`)** (`119.8 ms` per 250-frame clip).
+  - **Heavy Occlusion Camera (`ch093` center metal pole):** On `ch093_win5`, improved `HOTA` `89.33% → 90.80%` (`+1.47 pp`), `AssA` `79.80% → 82.44%` (`+2.64 pp`), `IDF1` `83.65% → 87.27%` (`+3.62 pp`), cutting `IDSW` `10 → 5`; across both `ch093` clips, cut `IDSW` `21 → 10` (`-52.4%`).
+  - **Ablations:** Outperformed both **Prior Unfitted PCFG** (`+1.06 pp IDF1`, `+0.82 pp HOTA`, `-66%` false merges) and **Visual-Only PCFG** (`+0.29 pp IDF1`, `+0.13 pp HOTA`, `+3.8 pp Stitch F1`), while providing explicit CKY parse trees for every stitch decision.
+
 ---
 
 ## Quick Start on Your RTX 3070 PC

@@ -1,0 +1,125 @@
+{
+  "sequence": "ch092_win3_11s",
+  "pairs": [
+    {
+      "pre_id": 5,
+      "post_id": 20,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 14,
+      "post_id": 37,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 20,
+      "post_id": 40,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 15,
+      "post_id": 45,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 21,
+      "post_id": 32,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 19,
+      "post_id": 33,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 33,
+      "post_id": 49,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 3,
+      "post_id": 73,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 32,
+      "post_id": 87,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 31,
+      "post_id": 88,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 42,
+      "post_id": 44,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 45,
+      "post_id": 60,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 34,
+      "post_id": 82,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 60,
+      "post_id": 85,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 88,
+      "post_id": 144,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 85,
+      "post_id": 108,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 9,
+      "post_id": 133,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 65,
+      "post_id": 164,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 87,
+      "post_id": 138,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 111,
+      "post_id": 174,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 138,
+      "post_id": 185,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 145,
+      "post_id": 159,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 151,
+      "post_id": 154,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 51,
+      "post_id": 189,
+      "same_vehicle": false
+    }
+  ]
+}

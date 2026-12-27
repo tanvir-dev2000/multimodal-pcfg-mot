@@ -1,0 +1,80 @@
+{
+  "sequence": "ch092_win2_0s",
+  "pairs": [
+    {
+      "pre_id": 11,
+      "post_id": 32,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 8,
+      "post_id": 37,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 5,
+      "post_id": 41,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 66,
+      "post_id": 103,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 73,
+      "post_id": 84,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 91,
+      "post_id": 99,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 90,
+      "post_id": 130,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 32,
+      "post_id": 145,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 139,
+      "post_id": 161,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 152,
+      "post_id": 159,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 11,
+      "post_id": 42,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 139,
+      "post_id": 154,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 32,
+      "post_id": 147,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 84,
+      "post_id": 91,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 8,
+      "post_id": 42,
+      "same_vehicle": false
+    }
+  ]
+}

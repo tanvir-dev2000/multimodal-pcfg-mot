@@ -1,0 +1,55 @@
+{
+  "sequence": "part_1",
+  "pairs": [
+    {
+      "pre_id": 8,
+      "post_id": 10,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 5,
+      "post_id": 60,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 33,
+      "post_id": 62,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 41,
+      "post_id": 61,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 33,
+      "post_id": 61,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 35,
+      "post_id": 48,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 31,
+      "post_id": 33,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 5,
+      "post_id": 40,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 35,
+      "post_id": 38,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 35,
+      "post_id": 57,
+      "same_vehicle": false
+    }
+  ]
+}

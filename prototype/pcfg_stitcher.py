@@ -209,12 +209,13 @@ def build_default_multimodal_pcfg() -> CNFGrammar:
         add_u("AUD_ANY", tok, p)
 
     # --- Kinematic residual pre-terminals ---
-    for tok, p in [("K_TIGHT", 0.66), ("K_MODERATE", 0.27), ("K_LOOSE", 0.06), ("K_IMPLAUSIBLE", 0.01)]:
+    for tok, p in [("K_TIGHT", 0.82), ("K_MODERATE", 0.14), ("K_LOOSE", 0.03), ("K_IMPLAUSIBLE", 0.01)]:
         add_u("KIN_STRONG", tok, p)
-    # Under Dhaka congestion/stop-go, slightly larger kinematic drift is expected
-    for tok, p in [("K_TIGHT", 0.42), ("K_MODERATE", 0.40), ("K_LOOSE", 0.16), ("K_IMPLAUSIBLE", 0.02)]:
+    # Under Dhaka congestion/stop-go, slightly wider tolerance than transit, but K_TIGHT still dominates
+    for tok, p in [("K_TIGHT", 0.72), ("K_MODERATE", 0.22), ("K_LOOSE", 0.05), ("K_IMPLAUSIBLE", 0.01)]:
         add_u("KIN_RELAXED", tok, p)
-    for tok, p in [("K_TIGHT", 0.06), ("K_MODERATE", 0.16), ("K_LOOSE", 0.33), ("K_IMPLAUSIBLE", 0.45)]:
+    # Hard-negative / multi-impersonation distractor kinematics
+    for tok, p in [("K_TIGHT", 0.12), ("K_MODERATE", 0.36), ("K_LOOSE", 0.30), ("K_IMPLAUSIBLE", 0.22)]:
         add_u("KIN_NULL", tok, p)
 
     # --- Direction alignment pre-terminals ---
@@ -266,10 +267,10 @@ def build_default_multimodal_pcfg() -> CNFGrammar:
 
     add_b("REID_STRONG", "KIN_PHRASE_STRONG", "APP_PHRASE_GOOD", 1.0)
     add_b("REID_QUEUE", "KIN_PHRASE_QUEUE", "APP_PHRASE_GOOD", 1.0)
-    # Null model allows either kinematic failure, appearance/class mismatch, or both
-    add_b("REID_NULL", "KIN_PHRASE_NULL", "APP_PHRASE_NULL", 0.50)
-    add_b("REID_NULL", "KIN_PHRASE_NULL", "APP_PHRASE_GOOD", 0.25)
-    add_b("REID_NULL", "KIN_PHRASE_STRONG", "APP_PHRASE_NULL", 0.25)
+    # Null model explicitly includes same-class Multi-Impersonation (good appearance, drifted kinematics)
+    add_b("REID_NULL", "KIN_PHRASE_NULL", "APP_PHRASE_NULL", 0.35)
+    add_b("REID_NULL", "KIN_PHRASE_NULL", "APP_PHRASE_GOOD", 0.45)
+    add_b("REID_NULL", "KIN_PHRASE_STRONG", "APP_PHRASE_NULL", 0.20)
 
     # 5) Sentence roots (spans tokens 0..8)
     add_b("TRACK_STITCH", "EP_TRANSIT", "REID_STRONG", 0.42)
@@ -406,11 +407,14 @@ class MultimodalPCFGStitcher:
     def fit_mle(
         self,
         labeled_pairs: Sequence[Tuple[List[str], bool]],
-        alpha: float = 1.0,
+        alpha: float = 0.5,
+        blend: float = 0.65,
     ) -> "MultimodalPCFGStitcher":
         """
-        Update lexical (pre-terminal) rule probabilities via Laplace-smoothed MLE
-        on labeled (tokens, is_same_track) pairs extracted from training-fold CVAT ground truth.
+        Update lexical (pre-terminal) rule probabilities via full-vocabulary Laplace-smoothed
+        MLE on labeled (tokens, is_same_track) pairs extracted strictly from training cameras.
+        Updates ALL tokens in each LHS vocabulary (including zero-count tokens) so negative
+        evidence (e.g., 0% K_IMPLAUSIBLE in true stitches) is learned cleanly.
         """
         pos_counts: List[Dict[str, float]] = [{} for _ in range(8)]
         neg_counts: List[Dict[str, float]] = [{} for _ in range(8)]
@@ -421,7 +425,12 @@ class MultimodalPCFGStitcher:
             for idx, tok in enumerate(toks):
                 bucket[idx][tok] = bucket[idx].get(tok, 0.0) + 1.0
 
-        # Blend empirical counts gently with prior grammar probabilities for small-sample stability
+        # Map each LHS non-terminal to its lexical vocabulary
+        lhs_vocab: Dict[str, List[str]] = {}
+        for tok, entries in self.grammar.unary_rules.items():
+            for lhs, _ in entries:
+                lhs_vocab.setdefault(lhs, []).append(tok)
+
         pos_slot_to_lhs = [
             ("MOT_FLOW", "MOT_QUEUE"),
             ("GAP_TRANSIT", "GAP_QUEUE", "GAP_BRIEF"),
@@ -443,25 +452,26 @@ class MultimodalPCFGStitcher:
             ("CLS_NULL",),
         ]
 
-        def _update_slot(slot_idx: int, lhs_group: Tuple[str, ...], counts: Dict[str, float]) -> None:
+        def _update_slot(lhs_group: Tuple[str, ...], counts: Dict[str, float]) -> None:
             total = sum(counts.values())
             if total <= 0:
                 return
-            for tok, entries in self.grammar.unary_rules.items():
-                if tok not in counts:
+            for lhs in lhs_group:
+                vocab = lhs_vocab.get(lhs, [])
+                if not vocab:
                     continue
-                emp_p = (counts[tok] + alpha) / (total + alpha * max(len(counts), 2))
-                new_entries = []
-                for lhs, prior_p in entries:
-                    if lhs in lhs_group:
-                        new_entries.append((lhs, 0.5 * prior_p + 0.5 * emp_p))
-                    else:
-                        new_entries.append((lhs, prior_p))
-                self.grammar.unary_rules[tok] = new_entries
+                denom = total + alpha * len(vocab)
+                for tok in vocab:
+                    emp_p = (counts.get(tok, 0.0) + alpha) / denom
+                    entries = self.grammar.unary_rules.get(tok, [])
+                    self.grammar.unary_rules[tok] = [
+                        (l, (1.0 - blend) * prior_p + blend * emp_p) if l == lhs else (l, prior_p)
+                        for l, prior_p in entries
+                    ]
 
         for idx in range(8):
-            _update_slot(idx, pos_slot_to_lhs[idx], pos_counts[idx])
-            _update_slot(idx, neg_slot_to_lhs[idx], neg_counts[idx])
+            _update_slot(pos_slot_to_lhs[idx], pos_counts[idx])
+            _update_slot(neg_slot_to_lhs[idx], neg_counts[idx])
         self.grammar._normalize()
         return self
 
@@ -501,7 +511,7 @@ class MultimodalPCFGStitcher:
                 if gap <= 0 or gap > self.max_gap_frames:
                     continue
                 cand = self.score_pair(t_pre, t_post, audio_timeline=audio_timeline, detections_by_frame=by_frame)
-                if cand.llr >= self.llr_threshold and cand.tokens[-1] != "C_MISMATCH":
+                if cand.llr >= self.llr_threshold and cand.tokens[-1] != "C_MISMATCH" and cand.tokens[4] != "K_IMPLAUSIBLE":
                     cand_map[(i, j)] = cand
                     cost_matrix[i][j] = -cand.composite_score
                     if cand.pre_class == cand.post_class:

@@ -1,0 +1,110 @@
+{
+  "sequence": "ch093_win5_666s",
+  "pairs": [
+    {
+      "pre_id": 21,
+      "post_id": 32,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 2,
+      "post_id": 57,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 5,
+      "post_id": 46,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 34,
+      "post_id": 66,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 46,
+      "post_id": 89,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 1,
+      "post_id": 77,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 83,
+      "post_id": 100,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 70,
+      "post_id": 97,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 94,
+      "post_id": 111,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 97,
+      "post_id": 121,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 103,
+      "post_id": 125,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 107,
+      "post_id": 138,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 77,
+      "post_id": 142,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 113,
+      "post_id": 146,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 120,
+      "post_id": 145,
+      "same_vehicle": true
+    },
+    {
+      "pre_id": 107,
+      "post_id": 122,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 97,
+      "post_id": 100,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 77,
+      "post_id": 146,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 32,
+      "post_id": 77,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 65,
+      "post_id": 122,
+      "same_vehicle": false
+    },
+    {
+      "pre_id": 2,
+      "post_id": 34,
+      "same_vehicle": false
+    }
+  ]
+}

@@ -314,12 +314,12 @@ class MultimodalSymbolizer:
             else:
                 dir_tok = "D_OPPOSITE"
 
-        # Kinematic residual token
-        if norm_err <= 0.75:
+        # Kinematic residual token (calibrated to preserve tight vs. ambiguous CCTV occlusion separation)
+        if norm_err <= 0.38:
             kin_tok = "K_TIGHT"
-        elif norm_err <= 1.65:
+        elif norm_err <= 0.78:
             kin_tok = "K_MODERATE"
-        elif norm_err <= 2.80:
+        elif norm_err <= 1.40:
             kin_tok = "K_LOOSE"
         else:
             kin_tok = "K_IMPLAUSIBLE"

@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="474" viewBox="0 0 1160 474">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="580.0" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f172a">4-Fold Leave-One-Camera-Out CV: Dhaka CCTV Tracklet-Stitching Benchmark (n = 6 Clips, 4 Cameras)</text>
+<text x="380.0" y="54" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#1e293b">Mean IDF1 (%, higher better)</text>
+<text x="685.0" y="54" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#1e293b">Occlusion Stitch F1 (%, higher better)</text>
+<text x="985.0" y="54" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#1e293b">ID Switches: Total / Same-Class (lower better)</text>
+<line x1="250.0" y1="74" x2="250.0" y2="410" stroke="#e2e8f0" stroke-width="1"/>
+<text x="250.0" y="428" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">92%</text>
+<line x1="315.0" y1="74" x2="315.0" y2="410" stroke="#e2e8f0" stroke-width="1"/>
+<text x="315.0" y="428" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">93%</text>
+<line x1="380.0" y1="74" x2="380.0" y2="410" stroke="#e2e8f0" stroke-width="1"/>
+<text x="380.0" y="428" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">94%</text>
+<line x1="445.0" y1="74" x2="445.0" y2="410" stroke="#e2e8f0" stroke-width="1"/>
+<text x="445.0" y="428" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">95%</text>
+<line x1="510.0" y1="74" x2="510.0" y2="410" stroke="#e2e8f0" stroke-width="1"/>
+<text x="510.0" y="428" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">96%</text>
+<line x1="565.0" y1="74" x2="565.0" y2="410" stroke="#e2e8f0" stroke-width="1"/>
+<text x="565.0" y="428" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">0%</text>
+<line x1="630.5" y1="74" x2="630.5" y2="410" stroke="#e2e8f0" stroke-width="1"/>
+<text x="630.5" y="428" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">15%</text>
+<line x1="695.9" y1="74" x2="695.9" y2="410" stroke="#e2e8f0" stroke-width="1"/>
+<text x="695.9" y="428" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">30%</text>
+<line x1="761.4" y1="74" x2="761.4" y2="410" stroke="#e2e8f0" stroke-width="1"/>
+<text x="761.4" y="428" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">45%</text>
+<line x1="805.0" y1="74" x2="805.0" y2="410" stroke="#e2e8f0" stroke-width="1"/>
+<text x="805.0" y="428" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">55%</text>
+<line x1="860.0" y1="74" x2="860.0" y2="410" stroke="#e2e8f0" stroke-width="1"/>
+<text x="860.0" y="428" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">0</text>
+<line x1="931.4" y1="74" x2="931.4" y2="410" stroke="#e2e8f0" stroke-width="1"/>
+<text x="931.4" y="428" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">10</text>
+<line x1="1002.9" y1="74" x2="1002.9" y2="410" stroke="#e2e8f0" stroke-width="1"/>
+<text x="1002.9" y="428" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">20</text>
+<line x1="1074.3" y1="74" x2="1074.3" y2="410" stroke="#e2e8f0" stroke-width="1"/>
+<text x="1074.3" y="428" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">30</text>
+<line x1="1110.0" y1="74" x2="1110.0" y2="410" stroke="#e2e8f0" stroke-width="1"/>
+<text x="1110.0" y="428" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">35</text>
+<text x="238" y="99" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#0f172a">Raw ByteTrack (Unstitched)</text>
+<rect x="250" y="84" width="174.2" height="20" rx="3" fill="#64748b" opacity="0.9"/>
+<text x="429.2" y="98" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">94.68%</text>
+<rect x="565" y="84" width="2.0" height="20" rx="3" fill="#0ea5e9" opacity="0.88"/>
+<text x="572.0" y="98" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">0.0%</text>
+<rect x="860" y="84" width="228.6" height="20" rx="3" fill="#f59e0b" opacity="0.72"/>
+<rect x="860" y="84" width="121.4" height="20" rx="3" fill="#b91c1c" opacity="0.90"/>
+<text x="1094.6" y="98" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">32 (17 same-cls)</text>
+<text x="238" y="141" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#0f172a">Kalman Extrapolation</text>
+<rect x="250" y="126" width="187.2" height="20" rx="3" fill="#64748b" opacity="0.9"/>
+<text x="442.2" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">94.88%</text>
+<rect x="565" y="126" width="170.6" height="20" rx="3" fill="#0ea5e9" opacity="0.88"/>
+<text x="740.6" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">39.1%</text>
+<rect x="860" y="126" width="114.3" height="20" rx="3" fill="#f59e0b" opacity="0.72"/>
+<rect x="860" y="126" width="57.1" height="20" rx="3" fill="#b91c1c" opacity="0.90"/>
+<text x="980.3" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">16 (8 same-cls)</text>
+<text x="238" y="183" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#0f172a">1st-Order Markov</text>
+<rect x="250" y="168" width="182.0" height="20" rx="3" fill="#64748b" opacity="0.9"/>
+<text x="437.0" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">94.80%</text>
+<rect x="565" y="168" width="190.3" height="20" rx="3" fill="#0ea5e9" opacity="0.88"/>
+<text x="760.3" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">43.6%</text>
+<rect x="860" y="168" width="150.0" height="20" rx="3" fill="#f59e0b" opacity="0.72"/>
+<rect x="860" y="168" width="64.3" height="20" rx="3" fill="#b91c1c" opacity="0.90"/>
+<text x="1016.0" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">21 (9 same-cls)</text>
+<text x="238" y="225" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#0f172a">Trigram (N-Gram)</text>
+<rect x="250" y="210" width="180.0" height="20" rx="3" fill="#64748b" opacity="0.9"/>
+<text x="435.0" y="224" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">94.77%</text>
+<rect x="565" y="210" width="198.5" height="20" rx="3" fill="#0ea5e9" opacity="0.88"/>
+<text x="768.5" y="224" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">45.5%</text>
+<rect x="860" y="210" width="142.9" height="20" rx="3" fill="#f59e0b" opacity="0.72"/>
+<rect x="860" y="210" width="71.4" height="20" rx="3" fill="#b91c1c" opacity="0.90"/>
+<text x="1008.9" y="224" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">20 (10 same-cls)</text>
+<text x="238" y="267" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#0f172a">3-State HMM (Viterbi)</text>
+<rect x="250" y="252" width="182.0" height="20" rx="3" fill="#64748b" opacity="0.9"/>
+<text x="437.0" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">94.80%</text>
+<rect x="565" y="252" width="182.8" height="20" rx="3" fill="#0ea5e9" opacity="0.88"/>
+<text x="752.8" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">41.9%</text>
+<rect x="860" y="252" width="150.0" height="20" rx="3" fill="#f59e0b" opacity="0.72"/>
+<rect x="860" y="252" width="71.4" height="20" rx="3" fill="#b91c1c" opacity="0.90"/>
+<text x="1016.0" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">21 (10 same-cls)</text>
+<text x="238" y="309" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#0f172a">Multimodal PCFG (Prior Unfitted)</text>
+<rect x="250" y="294" width="124.1" height="20" rx="3" fill="#64748b" opacity="0.9"/>
+<text x="379.1" y="308" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">93.91%</text>
+<rect x="565" y="294" width="117.8" height="20" rx="3" fill="#0ea5e9" opacity="0.88"/>
+<text x="687.8" y="308" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">27.0%</text>
+<rect x="860" y="294" width="142.9" height="20" rx="3" fill="#f59e0b" opacity="0.72"/>
+<rect x="860" y="294" width="78.6" height="20" rx="3" fill="#b91c1c" opacity="0.90"/>
+<text x="1008.9" y="308" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">20 (11 same-cls)</text>
+<text x="238" y="351" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#0f172a">Visual-Only PCFG (LOCO-CV MLE)</text>
+<rect x="250" y="336" width="174.2" height="20" rx="3" fill="#64748b" opacity="0.9"/>
+<text x="429.2" y="350" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">94.68%</text>
+<rect x="565" y="336" width="190.3" height="20" rx="3" fill="#0ea5e9" opacity="0.88"/>
+<text x="760.3" y="350" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">43.6%</text>
+<rect x="860" y="336" width="128.6" height="20" rx="3" fill="#f59e0b" opacity="0.72"/>
+<rect x="860" y="336" width="71.4" height="20" rx="3" fill="#b91c1c" opacity="0.90"/>
+<text x="994.6" y="350" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="normal" fill="#0f172a">18 (10 same-cls)</text>
+<rect x="12" y="370" width="1136" height="38" rx="4" fill="#eff6ff"/>
+<text x="238" y="393" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#1d4ed8">Multimodal PCFG (LOCO-CV MLE, Ours)</text>
+<rect x="250" y="378" width="193.0" height="20" rx="3" fill="#1d4ed8" opacity="0.9"/>
+<text x="448.0" y="392" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#0f172a">94.97%</text>
+<rect x="565" y="378" width="206.8" height="20" rx="3" fill="#047857" opacity="0.88"/>
+<text x="776.8" y="392" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#0f172a">47.4%</text>
+<rect x="860" y="378" width="121.4" height="20" rx="3" fill="#10b981" opacity="0.72"/>
+<rect x="860" y="378" width="64.3" height="20" rx="3" fill="#065f46" opacity="0.90"/>
+<text x="987.4" y="392" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#0f172a">17 (9 same-cls)</text>
+<rect x="860" y="442" width="12" height="12" fill="#f59e0b" opacity="0.72"/><text x="876" y="452" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Total IDSW</text>
+<rect x="960" y="442" width="12" height="12" fill="#b91c1c" opacity="0.90"/><text x="976" y="452" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Same-Class (Multi-Impersonation) IDSW</text>
+</svg>
