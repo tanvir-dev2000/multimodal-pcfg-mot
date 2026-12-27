@@ -4,6 +4,8 @@
 **Author:** Tanvir Rahman (`1000065114`, Group 11)  
 **Faculty:** Annajiat Rasel
 
+> **Mobile Study & Defense Handbook:** Want the complete plain-English walkthrough (EDA, Audio, YOLO, PCFG/CNF/CKY/Hungarian step-by-step, Web UI guide, 2-minute spoken demo script, A–Z glossary, and 15 faculty viva Q&As)? Read **[docs/CSE713_Master_Study_and_Defense_Guide.md](docs/CSE713_Master_Study_and_Defense_Guide.md)**.
+
 ---
 
 ## Plain-English Overview: What Does This Project Do?
