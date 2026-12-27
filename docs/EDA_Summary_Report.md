@@ -1,6 +1,8 @@
-# CSE713 EDA Summary Report
+# CSE713 Exploratory Data Analysis (EDA) Summary Report
 
-## 1. ODS_New Dataset & Cleaning Audit
+> **Key Abbreviations:** **BNVD** = Bangladeshi Native Vehicle Dataset (`ODS_New`); **CCTV** = Closed-Circuit Television; **CV** = Cross-Validation; **CVAT** = Computer Vision Annotation Tool; **dBFS** = Decibels Relative to Full Scale; **DMP** = Dhaka Metropolitan Police; **ESC-50** = Environmental Sound Classification 50-Class Dataset; **FPS** = Frames Per Second; **IoU** = Intersection over Union; **JSD** = Jensen–Shannon Divergence; **KS** = Kolmogorov–Smirnov; **pHash** = Perceptual Hash; **PSI** = Population Stability Index; **RMS** = Root Mean Square; **ZCR** = Zero-Crossing Rate.
+
+## 1. Object Detection Dataset (`ODS_New` / BNVD) & Cleaning Audit
 - **Total images:** 17,326 | **Corrupt images:** 0
 - **Total validated boxes:** 81,542 across 17 classes (imbalance ratio: 10.69x)
 - **Pre-cleaning out-of-bounds boxes:** 1,324 across 1,230 files -> **Post-cleaning invalid:** 0

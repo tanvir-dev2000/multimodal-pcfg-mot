@@ -1,6 +1,8 @@
-# CSE713 Audio Modality Training & XAI Summary
+# CSE713 Audio Modality Training & Explainable Artificial Intelligence (XAI) Summary
 
-- **Winning Model:** `RandomForest` (`2869.6 KB` saved to `models/dhaka_audio_symbolizer.joblib`)
+> **Key Abbreviations:** **CI** = Confidence Interval; **CV** = Cross-Validation; **dBFS** = Decibels Relative to Full Scale; **ESC-50** = Environmental Sound Classification 50-Class Dataset; **kHz** = Kilohertz; **LIME** = Local Interpretable Model-agnostic Explanations; **MFCC** = Mel-Frequency Cepstral Coefficient; **MLP** = Multilayer Perceptron; **PCFG** = Probabilistic Context-Free Grammar; **RBF** = Radial Basis Function; **RMS** = Root Mean Square; **ROC-AUC** = Receiver Operating Characteristic — Area Under the Curve; **SHAP** = SHapley Additive exPlanations; **SVM** = Support Vector Machine; **XGBoost** = Extreme Gradient Boosting.
+
+- **Winning Model:** `RandomForest` (`2,869.6 KB` saved to `models/audio/dhaka_audio_symbolizer.joblib`)
 - **Signal Filtering:** 4th-order Butterworth low-pass at `4000 Hz` (95 features) to neutralize the 4.5 kHz narrowband traffic cutoff caught in EDA.
 - **Traffic High/Mod Loudness Split Threshold:** `-20.06 dBFS`
 

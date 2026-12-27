@@ -1,7 +1,9 @@
-# CSE713: 4-Fold Leave-One-Camera-Out CV — Multimodal PCFG Tracking Benchmark
+# CSE713: 4-Fold Leave-One-Camera-Out Cross-Validation (LOCO-CV) — Multimodal Probabilistic Context-Free Grammar (PCFG) Tracking Benchmark
 
-- **Ground Truth:** Human-verified Dhaka DMP CCTV MOT 1.1 (`6` sequences across `4` cameras: `ch091`, `ch092`, `ch093` center pole, `ch095` yellow-box junction; `9,870` boxes, `107` manually verified occlusion pairs = `33` true re-identifications + `74` rejected pairs).
-- **Protocol:** Strict 4-Fold Leave-One-Camera-Out CV (`LOCO-CV`). All MLE grammar probabilities and operating thresholds for every baseline and PCFG variant are fit solely on the 3 training cameras and evaluated on the unseen held-out camera.
+> **Key Abbreviations:** **AssA** = Association Accuracy; **CCTV** = Closed-Circuit Television; **CI** = Confidence Interval; **CKY** = Cocke–Kasami–Younger (Viterbi Parser); **CNF** = Chomsky Normal Form; **DMP** = Dhaka Metropolitan Police; **GT** = Ground Truth; **HMM** = Hidden Markov Model; **HOTA** = Higher Order Tracking Accuracy; **IDF1** = Identification F1-Score; **IDSW** = Identity Switch; **LLR** = Log-Likelihood Ratio; **MLE** = Maximum Likelihood Estimation (Laplace-Smoothed); **MOT 1.1** = Multi-Object Tracking Format 1.1; **TP / FP** = True Positive / False Positive.
+
+- **Ground Truth (GT):** Human-verified Dhaka Metropolitan Police (DMP) Closed-Circuit Television (CCTV) Multi-Object Tracking (`MOT 1.1`) (`6` sequences across `4` cameras: `ch091`, `ch092`, `ch093` center pole, `ch095` yellow-box junction; `9,870` boxes, `107` manually verified occlusion pairs = `33` true re-identifications + `74` rejected pairs).
+- **Protocol:** Strict 4-Fold Leave-One-Camera-Out Cross-Validation (`LOCO-CV`). All Laplace-smoothed Maximum Likelihood Estimation (`MLE`) grammar probabilities and Log-Likelihood Ratio (`LLR`) operating thresholds for every baseline and `PCFG` variant are fit solely on the 3 training cameras and evaluated on the unseen held-out camera.
 
 ## 1. Overall 4-Fold LOCO-CV Comparison (Mean Across 6 Held-Out Sequences + 95% CI)
 | Method | HOTA_Mean | HOTA_CI95 | AssA_Mean | IDF1_Mean | IDF1_CI95 | Total_IDSW | Total_SameCls_IDSW | Stitch_TP | Stitch_FP | Stitch_F1 | Runtime_ms |

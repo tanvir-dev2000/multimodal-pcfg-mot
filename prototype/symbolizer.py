@@ -22,10 +22,13 @@ CONFUSABLE_GROUPS: List[Set[str]] = [
 
 def class_compatibility(cls_a: str, cls_b: str) -> str:
     """Return symbolic class relation between pre- and post-occlusion tracklets."""
-    if cls_a == cls_b:
+    a_low = cls_a.strip().lower()
+    b_low = cls_b.strip().lower()
+    if a_low == b_low:
         return "C_EXACT"
     for grp in CONFUSABLE_GROUPS:
-        if cls_a in grp and cls_b in grp:
+        grp_low = {g.lower() for g in grp}
+        if a_low in grp_low and b_low in grp_low:
             return "C_CONFUSABLE"
     return "C_MISMATCH"
 
@@ -73,9 +76,11 @@ class AudioTimeline:
     ) -> "AudioTimeline":
         """
         Run our trained 4 kHz low-pass Dhaka RandomForest symbolizer (dhaka_audio_symbolizer.joblib)
-        on real Dhaka .m4a/.wav clips to emit an aligned discrete acoustic symbol stream.
-        Requires joblib, librosa, scipy, numpy, and ffmpeg (available in Colab).
+        on real Dhaka .m4a/.wav/.mp3 clips or video files with embedded audio to emit an aligned
+        discrete acoustic symbol stream. Supports native soundfile/librosa decoding plus automatic
+        ffmpeg / imageio-ffmpeg fallback, and slices long continuous audio into window_sec chunks.
         """
+        import shutil
         import subprocess
         import joblib
         import librosa
@@ -90,20 +95,41 @@ class AudioTimeline:
         lowpass_hz = float(bundle.get("lowpass_hz", 4000.0))
         sos_lp = signal.butter(4, lowpass_hz, btype="low", fs=target_sr, output="sos")
 
-        events: List[AcousticEvent] = []
-        cursor = 0.0
-        for ap in audio_paths:
-            cmd = ["ffmpeg", "-v", "error", "-i", str(ap), "-vn", "-ac", "1", "-ar", str(target_sr), "-f", "f32le", "-"]
-            proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            if proc.returncode != 0 or not proc.stdout:
-                continue
-            y = np.frombuffer(proc.stdout, dtype=np.float32).copy()
-            if len(y) < 1024:
-                continue
-            if len(y) < 2048:
-                y = np.pad(y, (0, 2048 - len(y))).astype(np.float32)
+        ffmpeg_bin = shutil.which("ffmpeg")
+        if ffmpeg_bin is None:
+            try:
+                import imageio_ffmpeg
+                ffmpeg_bin = imageio_ffmpeg.get_ffmpeg_exe()
+            except Exception:
+                ffmpeg_bin = None
 
-            y_lp = signal.sosfiltfilt(sos_lp, y).astype(np.float32)
+        def _decode_audio(ap: Path) -> Optional[np.ndarray]:
+            suffix = ap.suffix.lower()
+            if suffix in {".wav", ".flac", ".ogg"}:
+                try:
+                    y_arr, _ = librosa.load(str(ap), sr=target_sr, mono=True)
+                    return np.asarray(y_arr, dtype=np.float32)
+                except Exception:
+                    pass
+            if ffmpeg_bin is not None:
+                cmd = [
+                    ffmpeg_bin, "-v", "error", "-i", str(ap),
+                    "-vn", "-ac", "1", "-ar", str(target_sr), "-f", "f32le", "-",
+                ]
+                proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                if proc.returncode == 0 and proc.stdout:
+                    return np.frombuffer(proc.stdout, dtype=np.float32).copy()
+            # Final fallback to librosa (uses audioread if available)
+            try:
+                y_arr, _ = librosa.load(str(ap), sr=target_sr, mono=True)
+                return np.asarray(y_arr, dtype=np.float32)
+            except Exception:
+                return None
+
+        def _classify_segment(y_seg: np.ndarray) -> Tuple[str, str, float, float]:
+            if len(y_seg) < 2048:
+                y_seg = np.pad(y_seg, (0, 2048 - len(y_seg))).astype(np.float32)
+            y_lp = signal.sosfiltfilt(sos_lp, y_seg).astype(np.float32)
             rms = librosa.feature.rms(y=y_lp)[0]
             rms_db_frames = 20.0 * np.log10(np.maximum(rms, 1e-8))
             zcr = librosa.feature.zero_crossing_rate(y=y_lp)[0]
@@ -165,10 +191,30 @@ class AudioTimeline:
                 sym = "A_CONSTRUCTION"
             else:
                 sym = "A_AMBIENT"
+            return sym, pred_cls, conf, rms_mean
 
-            dur = max(window_sec, len(y) / float(target_sr))
-            events.append(AcousticEvent(cursor, cursor + dur, sym, pred_cls, conf, rms_mean))
-            cursor += dur
+        events: List[AcousticEvent] = []
+        cursor = 0.0
+        win_samples = max(2048, int(round(window_sec * target_sr)))
+        for ap in audio_paths:
+            y = _decode_audio(Path(ap))
+            if y is None or len(y) < 1024:
+                continue
+            if len(y) <= int(1.5 * win_samples):
+                sym, pred_cls, conf, rms_mean = _classify_segment(y)
+                dur = max(window_sec, len(y) / float(target_sr))
+                events.append(AcousticEvent(cursor, cursor + dur, sym, pred_cls, conf, rms_mean))
+                cursor += dur
+            else:
+                # Slice continuous audio / video track into window_sec blocks
+                for start_s in range(0, len(y), win_samples):
+                    chunk = y[start_s : start_s + win_samples]
+                    if len(chunk) < 1024:
+                        break
+                    sym, pred_cls, conf, rms_mean = _classify_segment(chunk)
+                    dur = len(chunk) / float(target_sr)
+                    events.append(AcousticEvent(cursor, cursor + dur, sym, pred_cls, conf, rms_mean))
+                    cursor += dur
         return cls(events)
 
 

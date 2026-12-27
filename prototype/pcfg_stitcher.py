@@ -11,10 +11,11 @@ Implements:
 
 from __future__ import annotations
 
+import json
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .mot_io import Detection, Tracklet, apply_id_mapping, extract_tracklets
 from .symbolizer import AudioTimeline, MultimodalSymbolizer
@@ -145,6 +146,32 @@ class CNFGrammar:
         if root_node is None:
             return NEG_INF, None
         return root_node.log_prob, root_node
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Serialize CNF grammar rules cleanly to JSON-compatible dict."""
+        return {
+            "binary_rules": [
+                {"lhs": lhs, "rhs": [b, c], "prob": round(float(prob), 8)}
+                for (b, c), entries in sorted(self.binary_rules.items())
+                for lhs, prob in sorted(entries)
+            ],
+            "unary_rules": [
+                {"lhs": lhs, "terminal": tok, "prob": round(float(prob), 8)}
+                for tok, entries in sorted(self.unary_rules.items())
+                for lhs, prob in sorted(entries)
+            ],
+        }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "CNFGrammar":
+        binary: Dict[Tuple[str, str], List[Tuple[str, float]]] = {}
+        unary: Dict[str, List[Tuple[str, float]]] = {}
+        for r in data.get("binary_rules", []):
+            rhs = tuple(r["rhs"])
+            binary.setdefault((rhs[0], rhs[1]), []).append((r["lhs"], float(r["prob"])))
+        for r in data.get("unary_rules", []):
+            unary.setdefault(r["terminal"], []).append((r["lhs"], float(r["prob"])))
+        return cls(binary_rules=binary, unary_rules=unary)
 
 
 def build_default_multimodal_pcfg() -> CNFGrammar:
@@ -552,6 +579,48 @@ class MultimodalPCFGStitcher:
         id_map = {t.track_id: find_root(t.track_id) for t in tracklets}
         stitched_dets = apply_id_mapping(detections, id_map, interpolate_gaps=interpolate_gaps)
         return stitched_dets, accepted, id_map
+
+    def save_json(self, path: Path, metadata: Optional[Dict[str, Any]] = None) -> Path:
+        """Persist calibrated PCFG grammar + operating parameters to JSON."""
+        out_p = Path(path)
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "schema_version": "1.0",
+            "model_type": "MultimodalPCFGStitcher",
+            "config": {
+                "fps": self.fps,
+                "max_gap_sec": round(self.max_gap_frames / max(self.fps, 1e-6), 4),
+                "llr_threshold": float(self.llr_threshold),
+                "use_audio": bool(self.use_audio),
+            },
+            "grammar": self.grammar.to_dict(),
+            "metadata": metadata or {},
+        }
+        out_p.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        return out_p
+
+    @classmethod
+    def load_json(
+        cls,
+        path: Path,
+        fps: Optional[float] = None,
+        max_gap_sec: Optional[float] = None,
+        llr_threshold: Optional[float] = None,
+        use_audio: Optional[bool] = None,
+        static_occluder_boxes: Optional[Sequence[Tuple[float, float, float, float]]] = None,
+    ) -> "MultimodalPCFGStitcher":
+        """Load a persisted calibrated PCFG stitcher from JSON."""
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+        cfg = payload.get("config", {})
+        grammar = CNFGrammar.from_dict(payload["grammar"])
+        return cls(
+            fps=float(fps if fps is not None else cfg.get("fps", 10.0)),
+            max_gap_sec=float(max_gap_sec if max_gap_sec is not None else cfg.get("max_gap_sec", 5.0)),
+            llr_threshold=float(llr_threshold if llr_threshold is not None else cfg.get("llr_threshold", 0.75)),
+            use_audio=bool(use_audio if use_audio is not None else cfg.get("use_audio", True)),
+            static_occluder_boxes=static_occluder_boxes,
+            grammar=grammar,
+        )
 
 
 # =============================================================================

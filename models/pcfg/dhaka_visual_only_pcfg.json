@@ -1,0 +1,694 @@
+{
+  "schema_version": "1.0",
+  "model_type": "MultimodalPCFGStitcher",
+  "config": {
+    "fps": 10.0,
+    "max_gap_sec": 5.0,
+    "llr_threshold": 2.0,
+    "use_audio": false
+  },
+  "grammar": {
+    "binary_rules": [
+      {
+        "lhs": "TRACK_STITCH",
+        "rhs": [
+          "EP_CONGESTED",
+          "REID_QUEUE"
+        ],
+        "prob": 0.36
+      },
+      {
+        "lhs": "TRACK_STITCH",
+        "rhs": [
+          "EP_FLICKER",
+          "REID_STRONG"
+        ],
+        "prob": 0.22
+      },
+      {
+        "lhs": "FALSE_LINK",
+        "rhs": [
+          "EP_NULL",
+          "REID_NULL"
+        ],
+        "prob": 1.0
+      },
+      {
+        "lhs": "TRACK_STITCH",
+        "rhs": [
+          "EP_TRANSIT",
+          "REID_STRONG"
+        ],
+        "prob": 0.42
+      },
+      {
+        "lhs": "KIN_PHRASE_NULL",
+        "rhs": [
+          "KIN_NULL",
+          "DIR_NULL"
+        ],
+        "prob": 1.0
+      },
+      {
+        "lhs": "REID_NULL",
+        "rhs": [
+          "KIN_PHRASE_NULL",
+          "APP_PHRASE_GOOD"
+        ],
+        "prob": 0.45
+      },
+      {
+        "lhs": "REID_NULL",
+        "rhs": [
+          "KIN_PHRASE_NULL",
+          "APP_PHRASE_NULL"
+        ],
+        "prob": 0.35
+      },
+      {
+        "lhs": "REID_QUEUE",
+        "rhs": [
+          "KIN_PHRASE_QUEUE",
+          "APP_PHRASE_GOOD"
+        ],
+        "prob": 1.0
+      },
+      {
+        "lhs": "REID_STRONG",
+        "rhs": [
+          "KIN_PHRASE_STRONG",
+          "APP_PHRASE_GOOD"
+        ],
+        "prob": 1.0
+      },
+      {
+        "lhs": "REID_NULL",
+        "rhs": [
+          "KIN_PHRASE_STRONG",
+          "APP_PHRASE_NULL"
+        ],
+        "prob": 0.2
+      },
+      {
+        "lhs": "KIN_PHRASE_QUEUE",
+        "rhs": [
+          "KIN_RELAXED",
+          "DIR_QUEUE"
+        ],
+        "prob": 1.0
+      },
+      {
+        "lhs": "KIN_PHRASE_STRONG",
+        "rhs": [
+          "KIN_STRONG",
+          "DIR_STRONG"
+        ],
+        "prob": 1.0
+      },
+      {
+        "lhs": "PRE_NULL",
+        "rhs": [
+          "MOT_ANY",
+          "GAP_ANY"
+        ],
+        "prob": 1.0
+      },
+      {
+        "lhs": "PRE_FLICKER",
+        "rhs": [
+          "MOT_ANY",
+          "GAP_BRIEF"
+        ],
+        "prob": 1.0
+      },
+      {
+        "lhs": "PRE_TRANSIT",
+        "rhs": [
+          "MOT_FLOW",
+          "GAP_TRANSIT"
+        ],
+        "prob": 1.0
+      },
+      {
+        "lhs": "PRE_QUEUE",
+        "rhs": [
+          "MOT_QUEUE",
+          "GAP_QUEUE"
+        ],
+        "prob": 1.0
+      },
+      {
+        "lhs": "CTX_NULL",
+        "rhs": [
+          "OCC_ANY",
+          "AUD_ANY"
+        ],
+        "prob": 1.0
+      },
+      {
+        "lhs": "CTX_FLICKER",
+        "rhs": [
+          "OCC_DROP",
+          "AUD_ANY"
+        ],
+        "prob": 1.0
+      },
+      {
+        "lhs": "CTX_QUEUE",
+        "rhs": [
+          "OCC_JAM",
+          "AUD_CONGESTED"
+        ],
+        "prob": 1.0
+      },
+      {
+        "lhs": "CTX_TRANSIT",
+        "rhs": [
+          "OCC_STRUCT",
+          "AUD_FLOW"
+        ],
+        "prob": 1.0
+      },
+      {
+        "lhs": "EP_FLICKER",
+        "rhs": [
+          "PRE_FLICKER",
+          "CTX_FLICKER"
+        ],
+        "prob": 1.0
+      },
+      {
+        "lhs": "EP_NULL",
+        "rhs": [
+          "PRE_NULL",
+          "CTX_NULL"
+        ],
+        "prob": 1.0
+      },
+      {
+        "lhs": "EP_CONGESTED",
+        "rhs": [
+          "PRE_QUEUE",
+          "CTX_QUEUE"
+        ],
+        "prob": 1.0
+      },
+      {
+        "lhs": "EP_TRANSIT",
+        "rhs": [
+          "PRE_TRANSIT",
+          "CTX_TRANSIT"
+        ],
+        "prob": 1.0
+      },
+      {
+        "lhs": "APP_PHRASE_GOOD",
+        "rhs": [
+          "SCL_GOOD",
+          "CLS_GOOD"
+        ],
+        "prob": 1.0
+      },
+      {
+        "lhs": "APP_PHRASE_NULL",
+        "rhs": [
+          "SCL_NULL",
+          "CLS_NULL"
+        ],
+        "prob": 1.0
+      }
+    ],
+    "unary_rules": [
+      {
+        "lhs": "AUD_ANY",
+        "terminal": "A_AMBIENT",
+        "prob": 0.07916741
+      },
+      {
+        "lhs": "AUD_CONGESTED",
+        "terminal": "A_AMBIENT",
+        "prob": 0.02570411
+      },
+      {
+        "lhs": "AUD_FLOW",
+        "terminal": "A_AMBIENT",
+        "prob": 0.05370411
+      },
+      {
+        "lhs": "AUD_ANY",
+        "terminal": "A_CONSTRUCTION",
+        "prob": 0.05676741
+      },
+      {
+        "lhs": "AUD_CONGESTED",
+        "terminal": "A_CONSTRUCTION",
+        "prob": 0.07610411
+      },
+      {
+        "lhs": "AUD_FLOW",
+        "terminal": "A_CONSTRUCTION",
+        "prob": 0.03690411
+      },
+      {
+        "lhs": "AUD_ANY",
+        "terminal": "A_NEUTRAL",
+        "prob": 0.71693034
+      },
+      {
+        "lhs": "AUD_CONGESTED",
+        "terminal": "A_NEUTRAL",
+        "prob": 0.68438356
+      },
+      {
+        "lhs": "AUD_FLOW",
+        "terminal": "A_NEUTRAL",
+        "prob": 0.68438356
+      },
+      {
+        "lhs": "AUD_ANY",
+        "terminal": "A_TRAFFIC_HIGH",
+        "prob": 0.06796741
+      },
+      {
+        "lhs": "AUD_CONGESTED",
+        "terminal": "A_TRAFFIC_HIGH",
+        "prob": 0.15450411
+      },
+      {
+        "lhs": "AUD_FLOW",
+        "terminal": "A_TRAFFIC_HIGH",
+        "prob": 0.09850411
+      },
+      {
+        "lhs": "AUD_ANY",
+        "terminal": "A_TRAFFIC_MOD",
+        "prob": 0.07916741
+      },
+      {
+        "lhs": "AUD_CONGESTED",
+        "terminal": "A_TRAFFIC_MOD",
+        "prob": 0.05930411
+      },
+      {
+        "lhs": "AUD_FLOW",
+        "terminal": "A_TRAFFIC_MOD",
+        "prob": 0.12650411
+      },
+      {
+        "lhs": "CLS_GOOD",
+        "terminal": "C_CONFUSABLE",
+        "prob": 0.18901408
+      },
+      {
+        "lhs": "CLS_NULL",
+        "terminal": "C_CONFUSABLE",
+        "prob": 0.29146154
+      },
+      {
+        "lhs": "CLS_GOOD",
+        "terminal": "C_EXACT",
+        "prob": 0.79483099
+      },
+      {
+        "lhs": "CLS_NULL",
+        "terminal": "C_EXACT",
+        "prob": 0.47676923
+      },
+      {
+        "lhs": "CLS_GOOD",
+        "terminal": "C_MISMATCH",
+        "prob": 0.01615493
+      },
+      {
+        "lhs": "CLS_NULL",
+        "terminal": "C_MISMATCH",
+        "prob": 0.23176923
+      },
+      {
+        "lhs": "DIR_NULL",
+        "terminal": "D_ALIGNED",
+        "prob": 0.26084615
+      },
+      {
+        "lhs": "DIR_QUEUE",
+        "terminal": "D_ALIGNED",
+        "prob": 0.64297183
+      },
+      {
+        "lhs": "DIR_STRONG",
+        "terminal": "D_ALIGNED",
+        "prob": 0.69197183
+      },
+      {
+        "lhs": "DIR_NULL",
+        "terminal": "D_OPPOSITE",
+        "prob": 0.49338462
+      },
+      {
+        "lhs": "DIR_QUEUE",
+        "terminal": "D_OPPOSITE",
+        "prob": 0.21325352
+      },
+      {
+        "lhs": "DIR_STRONG",
+        "terminal": "D_OPPOSITE",
+        "prob": 0.19925352
+      },
+      {
+        "lhs": "DIR_NULL",
+        "terminal": "D_TURN",
+        "prob": 0.24576923
+      },
+      {
+        "lhs": "DIR_QUEUE",
+        "terminal": "D_TURN",
+        "prob": 0.14377465
+      },
+      {
+        "lhs": "DIR_STRONG",
+        "terminal": "D_TURN",
+        "prob": 0.10877465
+      },
+      {
+        "lhs": "GAP_ANY",
+        "terminal": "G_LONG",
+        "prob": 0.39546154
+      },
+      {
+        "lhs": "GAP_BRIEF",
+        "terminal": "G_LONG",
+        "prob": 0.18444366
+      },
+      {
+        "lhs": "GAP_QUEUE",
+        "terminal": "G_LONG",
+        "prob": 0.34194366
+      },
+      {
+        "lhs": "GAP_TRANSIT",
+        "terminal": "G_LONG",
+        "prob": 0.20194366
+      },
+      {
+        "lhs": "GAP_ANY",
+        "terminal": "G_MED",
+        "prob": 0.40369231
+      },
+      {
+        "lhs": "GAP_BRIEF",
+        "terminal": "G_MED",
+        "prob": 0.34761268
+      },
+      {
+        "lhs": "GAP_QUEUE",
+        "terminal": "G_MED",
+        "prob": 0.43511268
+      },
+      {
+        "lhs": "GAP_TRANSIT",
+        "terminal": "G_MED",
+        "prob": 0.42811268
+      },
+      {
+        "lhs": "GAP_ANY",
+        "terminal": "G_SHORT",
+        "prob": 0.20084615
+      },
+      {
+        "lhs": "GAP_BRIEF",
+        "terminal": "G_SHORT",
+        "prob": 0.46794366
+      },
+      {
+        "lhs": "GAP_QUEUE",
+        "terminal": "G_SHORT",
+        "prob": 0.22294366
+      },
+      {
+        "lhs": "GAP_TRANSIT",
+        "terminal": "G_SHORT",
+        "prob": 0.36994366
+      },
+      {
+        "lhs": "KIN_NULL",
+        "terminal": "K_IMPLAUSIBLE",
+        "prob": 0.28982506
+      },
+      {
+        "lhs": "KIN_RELAXED",
+        "terminal": "K_IMPLAUSIBLE",
+        "prob": 0.04863889
+      },
+      {
+        "lhs": "KIN_STRONG",
+        "terminal": "K_IMPLAUSIBLE",
+        "prob": 0.04863889
+      },
+      {
+        "lhs": "KIN_NULL",
+        "terminal": "K_LOOSE",
+        "prob": 0.3301182
+      },
+      {
+        "lhs": "KIN_RELAXED",
+        "terminal": "K_LOOSE",
+        "prob": 0.08069444
+      },
+      {
+        "lhs": "KIN_STRONG",
+        "terminal": "K_LOOSE",
+        "prob": 0.07369444
+      },
+      {
+        "lhs": "KIN_NULL",
+        "terminal": "K_MODERATE",
+        "prob": 0.2297234
+      },
+      {
+        "lhs": "KIN_RELAXED",
+        "terminal": "K_MODERATE",
+        "prob": 0.21241667
+      },
+      {
+        "lhs": "KIN_STRONG",
+        "terminal": "K_MODERATE",
+        "prob": 0.18441667
+      },
+      {
+        "lhs": "KIN_NULL",
+        "terminal": "K_TIGHT",
+        "prob": 0.15033333
+      },
+      {
+        "lhs": "KIN_RELAXED",
+        "terminal": "K_TIGHT",
+        "prob": 0.65825
+      },
+      {
+        "lhs": "KIN_STRONG",
+        "terminal": "K_TIGHT",
+        "prob": 0.69325
+      },
+      {
+        "lhs": "MOT_ANY",
+        "terminal": "M_FAST",
+        "prob": 0.09748818
+      },
+      {
+        "lhs": "MOT_FLOW",
+        "terminal": "M_FAST",
+        "prob": 0.16302778
+      },
+      {
+        "lhs": "MOT_QUEUE",
+        "terminal": "M_FAST",
+        "prob": 0.01952778
+      },
+      {
+        "lhs": "MOT_ANY",
+        "terminal": "M_MED",
+        "prob": 0.13590426
+      },
+      {
+        "lhs": "MOT_FLOW",
+        "terminal": "M_MED",
+        "prob": 0.16708333
+      },
+      {
+        "lhs": "MOT_QUEUE",
+        "terminal": "M_MED",
+        "prob": 0.06908333
+      },
+      {
+        "lhs": "MOT_ANY",
+        "terminal": "M_SLOW",
+        "prob": 0.48318558
+      },
+      {
+        "lhs": "MOT_FLOW",
+        "terminal": "M_SLOW",
+        "prob": 0.32536111
+      },
+      {
+        "lhs": "MOT_QUEUE",
+        "terminal": "M_SLOW",
+        "prob": 0.41986111
+      },
+      {
+        "lhs": "MOT_ANY",
+        "terminal": "M_STOP",
+        "prob": 0.28342199
+      },
+      {
+        "lhs": "MOT_FLOW",
+        "terminal": "M_STOP",
+        "prob": 0.34452778
+      },
+      {
+        "lhs": "MOT_QUEUE",
+        "terminal": "M_STOP",
+        "prob": 0.49152778
+      },
+      {
+        "lhs": "OCC_ANY",
+        "terminal": "OCC_CONGESTION",
+        "prob": 0.32644799
+      },
+      {
+        "lhs": "OCC_DROP",
+        "terminal": "OCC_CONGESTION",
+        "prob": 0.30086111
+      },
+      {
+        "lhs": "OCC_JAM",
+        "terminal": "OCC_CONGESTION",
+        "prob": 0.44786111
+      },
+      {
+        "lhs": "OCC_STRUCT",
+        "terminal": "OCC_CONGESTION",
+        "prob": 0.29386111
+      },
+      {
+        "lhs": "OCC_ANY",
+        "terminal": "OCC_DET_DROP",
+        "prob": 0.10978132
+      },
+      {
+        "lhs": "OCC_DROP",
+        "terminal": "OCC_DET_DROP",
+        "prob": 0.23008333
+      },
+      {
+        "lhs": "OCC_JAM",
+        "terminal": "OCC_DET_DROP",
+        "prob": 0.04808333
+      },
+      {
+        "lhs": "OCC_STRUCT",
+        "terminal": "OCC_DET_DROP",
+        "prob": 0.06208333
+      },
+      {
+        "lhs": "OCC_ANY",
+        "terminal": "OCC_POLE",
+        "prob": 0.11439125
+      },
+      {
+        "lhs": "OCC_DROP",
+        "terminal": "OCC_POLE",
+        "prob": 0.07608333
+      },
+      {
+        "lhs": "OCC_JAM",
+        "terminal": "OCC_POLE",
+        "prob": 0.05508333
+      },
+      {
+        "lhs": "OCC_STRUCT",
+        "terminal": "OCC_POLE",
+        "prob": 0.20208333
+      },
+      {
+        "lhs": "OCC_ANY",
+        "terminal": "OCC_VEHICLE",
+        "prob": 0.44937943
+      },
+      {
+        "lhs": "OCC_DROP",
+        "terminal": "OCC_VEHICLE",
+        "prob": 0.39297222
+      },
+      {
+        "lhs": "OCC_JAM",
+        "terminal": "OCC_VEHICLE",
+        "prob": 0.44897222
+      },
+      {
+        "lhs": "OCC_STRUCT",
+        "terminal": "OCC_VEHICLE",
+        "prob": 0.44197222
+      },
+      {
+        "lhs": "SCL_GOOD",
+        "terminal": "S_MATCH",
+        "prob": 0.65966197
+      },
+      {
+        "lhs": "SCL_NULL",
+        "terminal": "S_MATCH",
+        "prob": 0.20630769
+      },
+      {
+        "lhs": "SCL_GOOD",
+        "terminal": "S_MISMATCH",
+        "prob": 0.07458451
+      },
+      {
+        "lhs": "SCL_NULL",
+        "terminal": "S_MISMATCH",
+        "prob": 0.50930769
+      },
+      {
+        "lhs": "SCL_GOOD",
+        "terminal": "S_SHIFT",
+        "prob": 0.26575352
+      },
+      {
+        "lhs": "SCL_NULL",
+        "terminal": "S_SHIFT",
+        "prob": 0.28438462
+      }
+    ]
+  },
+  "metadata": {
+    "mode": "visual_only",
+    "trained_at_utc": "2026-12-27T07:07:04Z",
+    "training_cameras": [
+      "ch091",
+      "ch092",
+      "ch093",
+      "ch095"
+    ],
+    "training_sequences": [
+      "ch091_win1_21s",
+      "ch092_win2_0s",
+      "ch092_win3_11s",
+      "ch093_win4_361s",
+      "ch093_win5_666s",
+      "part_1"
+    ],
+    "n_labeled_pairs": 455,
+    "n_positive_pairs": 34,
+    "n_hard_negative_pairs": 421,
+    "laplace_alpha": 0.5,
+    "prior_mle_blend": 0.65,
+    "calibrated_llr_threshold": 2.0,
+    "loco_cv_reference": {
+      "multimodal_idf1": 94.97,
+      "multimodal_hota": 96.28,
+      "multimodal_stitch_f1": 47.4,
+      "multimodal_idsw_reduction_pct": 46.9
+    }
+  }
+}

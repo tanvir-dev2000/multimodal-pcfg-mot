@@ -1,0 +1,6 @@
+Comparison,Delta_HOTA,HOTA_t_p,Delta_IDF1,IDF1_t_p,IDSW_Reduced_PerSeq,IDSW_t_p,IDSW_Wilcoxon_p
+"Dhaka PCFG (Ours, Zero-Shot) vs. Raw Base Tracker (Unstitched)",2.116,0.00178,4.561,0.00131,24.29,0.00108,0.01562
+"Dhaka PCFG (Ours, Zero-Shot) vs. Kalman Extrapolation",5.617,0.02164,8.831,0.04459,-2.14,0.17795,0.25
+"Dhaka PCFG (Ours, Zero-Shot) vs. 1st-Order Markov",2.64,0.0551,3.721,0.19235,-5.71,0.00466,0.01562
+"Dhaka PCFG (Ours, Zero-Shot) vs. Trigram (N-Gram)",2.27,0.06595,3.383,0.21473,-4.29,0.00257,0.01562
+"Dhaka PCFG (Ours, Zero-Shot) vs. 3-State HMM (Viterbi)",3.127,0.02945,4.719,0.1091,-4.14,0.04894,0.0625

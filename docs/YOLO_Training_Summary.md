@@ -1,4 +1,6 @@
-# CSE713 YOLO Training & Validation Summary (RTX 3070)
+# CSE713 You Only Look Once (YOLO) Training & Validation Summary (NVIDIA RTX 3070)
+
+> **Key Abbreviations:** **AP50 / mAP@50** = (Mean) Average Precision at 0.50 Intersection over Union (IoU); **mAP@50:95** = Mean Average Precision averaged across IoU thresholds from 0.50 to 0.95; **CCTV** = Closed-Circuit Television; **CI** = Confidence Interval; **CNG** = Compressed Natural Gas Auto-Rickshaw; **CV** = Cross-Validation; **Eigen-CAM** = Principal-Component Class Activation Mapping; **FPS** = Frames Per Second; **HSV** = Hue, Saturation, and Value; **MPV** = Multi-Purpose Vehicle; **XAI** = Explainable Artificial Intelligence.
 
 - **Ultralytics Version:** `8.4.260`
 - **Best Checkpoint:** `yolo26s_dhaka_best.pt` (`19.37 MB`)

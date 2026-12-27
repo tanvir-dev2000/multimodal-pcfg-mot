@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CSE713 — Multimodal PCFG CCTV Tracking Studio</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111827;
+    --panel-2: #1e293b;
+    --border: #283548;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-2: #06b6d4;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --purple: #8b5cf6;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.45;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 14px 24px; background: linear-gradient(90deg, #0f172a 0%, #172554 100%);
+    border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
+  }
+  .brand h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0.2px; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: #cbd5e1; }
+  nav { display: flex; gap: 8px; }
+  .tab-btn {
+    background: rgba(255,255,255,0.06); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.12);
+    padding: 8px 15px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { background: rgba(59,130,246,0.2); border-color: var(--accent); }
+  .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  main { max-width: 1440px; margin: 0 auto; padding: 20px 24px 40px; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; margin-bottom: 18px;
+  }
+  .card h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
+  .card-sub { font-size: 12.5px; color: var(--muted); margin: -4px 0 12px; }
+
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  select, input[type="text"], input[type="number"], input[type="file"] {
+    background: #0f172a; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 11px; font-size: 13px;
+  }
+  .btn {
+    background: var(--accent); color: #fff; border: none; border-radius: 8px;
+    padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.secondary { background: var(--panel-2); border: 1px solid var(--border); color: #e2e8f0; }
+  .btn.small { padding: 5px 10px; font-size: 12px; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px; margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+  }
+  .kpi .k-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+  .kpi .k-val { font-size: 20px; font-weight: 700; margin-top: 4px; color: #fff; }
+  .kpi .k-sub { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
+
+  .video-wrap { background: #020617; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  video { width: 100%; display: block; max-height: 490px; background: #000; }
+  .video-controls {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 14px; background: #0f172a; border-top: 1px solid var(--border);
+    font-size: 12.5px; color: var(--muted);
+  }
+
+  .audio-bar { display: flex; gap: 3px; height: 34px; border-radius: 8px; overflow: hidden; margin-top: 6px; }
+  .audio-seg {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 10.5px; font-weight: 700; color: #fff; padding: 2px 4px; text-align: center;
+    cursor: pointer; transition: filter 0.15s;
+  }
+  .audio-seg:hover { filter: brightness(1.18); }
+  .seg-A_TRAFFIC_HIGH { background: #dc2626; }
+  .seg-A_TRAFFIC_MOD { background: #d97706; }
+  .seg-A_CONSTRUCTION { background: #7c3aed; }
+  .seg-A_AMBIENT { background: #059669; }
+  .seg-A_NEUTRAL { background: #475569; }
+
+  .split-2 { display: grid; grid-template-columns: 360px 1fr; gap: 16px; }
+  @media (max-width: 960px) { .split-2 { grid-template-columns: 1fr; } }
+
+  .stitch-list { max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .stitch-item {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 10px 12px; cursor: pointer; transition: all 0.15s;
+  }
+  .stitch-item:hover { border-color: var(--accent-2); }
+  .stitch-item.active { border-color: var(--accent); background: #172554; }
+  .stitch-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+  }
+  .badge-green { background: rgba(16,185,129,0.2); color: #34d399; }
+  .badge-amber { background: rgba(245,158,11,0.2); color: #fbbf24; }
+  .badge-purple { background: rgba(139,92,246,0.22); color: #c4b5fd; }
+  .badge-blue { background: rgba(59,130,246,0.22); color: #93c5fd; }
+  .tok-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .tok {
+    font-family: Consolas, monospace; font-size: 10.5px; padding: 2px 5px;
+    border-radius: 4px; background: rgba(15,23,42,0.85); border: 1px solid #334155; color: #e2e8f0;
+  }
+  .tok.aud { border-color: #8b5cf6; color: #ddd6fe; }
+
+  .svg-frame {
+    background: #ffffff; border-radius: 10px; padding: 12px; overflow: auto;
+    min-height: 360px; display: flex; align-items: center; justify-content: center;
+  }
+  .svg-frame img { max-width: 100%; height: auto; display: block; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 600; background: #0f172a; }
+  tr.highlight { background: rgba(59,130,246,0.14); font-weight: 700; }
+
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 12px; font-weight: 600; color: #cbd5e1; }
+  .log-box {
+    background: #020617; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; font-family: Consolas, monospace; font-size: 12px; color: #86efac;
+    min-height: 120px; max-height: 260px; overflow-y: auto; white-space: pre-wrap;
+  }
+  .fig-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>CSE713 — Multimodal Probabilistic Context-Free Grammar (PCFG) CCTV Tracking Studio</h1>
+    <p>You Only Look Once v26s (YOLO26s, 17 Dhaka Vehicle Classes) + ByteTrack + 4 kHz Dhaka Acoustic Context + Calibrated Chomsky Normal Form (CNF) PCFG</p>
+  </div>
+  <nav>
+    <button class="tab-btn active" onclick="switchTab('inspector', this)">1. Live Demo &amp; XAI Inspector</button>
+    <button class="tab-btn" onclick="switchTab('runner', this)">2. Run Pipeline Live</button>
+    <button class="tab-btn" onclick="switchTab('benchmarks', this)">3. Flowchart &amp; Benchmarks</button>
+  </nav>
+</header>
+
+<main>
+  <!-- TAB 1: LIVE DEMO & XAI INSPECTOR -->
+  <section id="tab-inspector" class="tab-pane active">
+    <div class="toolbar">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <label style="font-size:13px; color:#cbd5e1; font-weight:600;">Active Run:</label>
+        <select id="runSelect" onchange="loadRun(this.value)" style="min-width:300px;"></select>
+        <button class="btn secondary small" onclick="refreshMeta()">Refresh</button>
+      </div>
+      <div id="runMetaBadges" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <details class="card" style="padding:12px 16px;">
+      <summary style="cursor:pointer; font-weight:700; font-size:13.5px; color:#93c5fd;">
+        Quick Plain-English Guide: What Do All These Terms &amp; Numbers Mean? (Click to expand)
+      </summary>
+      <div style="margin-top:10px; font-size:12.5px; color:#cbd5e1; display:grid; grid-template-columns:repeat(auto-fit, minmax(300px,1fr)); gap:10px;">
+        <div><strong>PCFG (Probabilistic Context-Free Grammar):</strong> A formal set of probability-weighted rules that scores an 8-token occlusion "sentence" (motion, gap, cause, Dhaka audio, kinematics, direction, size, class) to decide if two broken tracklets are the same vehicle (<code>TRACK_STITCH</code>) or different vehicles (<code>FALSE_LINK</code>).</div>
+        <div><strong>CNF (Chomsky Normal Form) &amp; CKY (Cocke–Kasami–Younger) Parser:</strong> CNF restricts every grammar rule to split into at most 2 children, allowing the bottom-up CKY Viterbi algorithm to build the single highest-probability parse tree shown below.</div>
+        <div><strong>LLR (Log-Likelihood Ratio):</strong> <code>log P(TRACK_STITCH) - log P(FALSE_LINK)</code>. Positive values above our calibrated threshold (<code>1.5</code> multimodal / <code>2.0</code> visual-only) confirm the same vehicle.</div>
+        <div><strong>Hungarian Guard (Kuhn–Munkres Assignment):</strong> Solves all competing stitch pairs globally at once so two identical same-class vehicles (<em>Multi-Impersonation</em>) never steal each other's identity.</div>
+        <div><strong>HOTA / DetA / AssA / IDF1 / IDSW:</strong> <em>Higher Order Tracking Accuracy (HOTA)</em> combines <em>Detection Accuracy (DetA)</em> and <em>Association Accuracy (AssA)</em>. <em>Identification F1-Score (IDF1)</em> measures identity consistency; <em>Identity Switches (IDSW)</em> counts broken/swapped IDs (lower is better).</div>
+        <div><strong>Cyan <code>[OCC-STITCH]</code> Boxes:</strong> Frames where a vehicle disappeared behind a pole, bus, or queue in Raw ByteTrack (Left) but was kept tracked and bridged across the occlusion by our Calibrated PCFG (Right).</div>
+      </div>
+    </details>
+
+    <div class="card">
+      <h2>Side-by-Side Comparison: BEFORE (Raw ByteTrack) vs. AFTER (Calibrated Multimodal PCFG)</h2>
+      <p class="card-sub">Cyan boxes labeled <code>[OCC-STITCH]</code> highlight vehicles recovered across occlusions. Use 0.5x slow motion or click any stitch card below to jump directly to the occlusion event.</p>
+      <div class="video-wrap">
+        <video id="demoVideo" controls playsinline preload="metadata"></video>
+        <div class="video-controls">
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button class="btn small" onclick="togglePlay()">Play / Pause</button>
+            <button class="btn secondary small" onclick="setSpeed(0.5)">0.5x Slow-Mo</button>
+            <button class="btn secondary small" onclick="setSpeed(1.0)">1.0x Normal</button>
+            <span id="speedBadge" style="color:#93c5fd; font-weight:600;">1.0x</span>
+          </div>
+          <div id="videoHint">Ready</div>
+        </div>
+      </div>
+      <div id="audioTimelineWrap" style="margin-top:14px; display:none;">
+        <div style="font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:4px;">
+          4 kHz Dhaka Acoustic Context Timeline (click any 5s block to seek video):
+        </div>
+        <div class="audio-bar" id="audioBar"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Syntactic Explainable AI (XAI) — Cocke–Kasami–Younger (CKY) Derivation Parse Trees</h2>
+      <p class="card-sub">Click any accepted stitch on the left to inspect its Chomsky Normal Form (CNF) derivation tree explaining why <code>TRACK_STITCH</code> beat <code>FALSE_LINK</code> using motion, gap duration, occlusion cause, 4 kHz Dhaka audio context, kinematics, box scale, and vehicle class.</p>
+      <div class="split-2">
+        <div class="stitch-list" id="stitchList"></div>
+        <div>
+          <div id="treeHeader" style="font-size:13px; color:#cbd5e1; margin-bottom:8px; font-weight:600;">Select a stitch event on the left</div>
+          <div class="svg-frame" id="treeViewer"><span style="color:#64748b;">No stitch selected</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="evalCard" style="display:none;">
+      <h2>Quantitative Multi-Object Tracking (MOT) Ground-Truth Evaluation &amp; Stage Latency</h2>
+      <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:18px;">
+        <div>
+          <table id="evalTable"></table>
+        </div>
+        <div>
+          <table id="timingTable"></table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: RUN PIPELINE LIVE -->
+  <section id="tab-runner" class="tab-pane">
+    <div class="card">
+      <h2>Run End-to-End Multimodal PCFG Pipeline on Your Laptop (CPU ONNX / Auto GPU)</h2>
+      <p class="card-sub">Pick any local Dhaka DMP CCTV clip or upload your own video/audio. Fast Re-Stitch finishes in ~6 seconds; Full End-to-End (YOLO26s ONNX + ByteTrack + Audio + PCFG + H.264 Video) finishes in ~45–55 seconds on your Ryzen 7 CPU.</p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>1. Dhaka CCTV Clip Preset</label>
+          <select id="clipPreset"></select>
+        </div>
+        <div class="field">
+          <label>2. Execution Mode</label>
+          <select id="runMode">
+            <option value="fast_restitch">Fast Re-Stitch Only (~6s, reuses ByteTrack — great for live testing)</option>
+            <option value="full_onnx">Full End-to-End ONNX CPU (~50s, runs YOLO26s + ByteTrack + Audio + PCFG)</option>
+            <option value="full_pytorch">Full End-to-End PyTorch (~75s CPU / ~4s GPU)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>3. Acoustic Context Stream (4 kHz Dhaka RandomForest)</label>
+          <select id="audioPreset">
+            <option value="traffic">Real Dhaka Traffic Audio (NoisySoundBD/traffic)</option>
+            <option value="construction">Real Dhaka Construction Audio (NoisySoundBD/construction)</option>
+            <option value="misc">Real Dhaka Ambient Audio (NoisySoundBD/misc)</option>
+            <option value="silent">Silent CCTV (Test Graceful Visual-Only Fallback)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>4. Run Name (Optional)</label>
+          <input type="text" id="seqName" placeholder="e.g., live_demo_test" />
+        </div>
+        <div class="field">
+          <label>5. Optional Custom Video Upload (.mp4)</label>
+          <input type="file" id="uploadVideo" accept="video/*" />
+        </div>
+        <div class="field">
+          <label>6. Optional Custom Audio Upload (.m4a / .wav / .mp3)</label>
+          <input type="file" id="uploadAudio" accept="audio/*" />
+        </div>
+        <div class="field">
+          <label>7. Log-Likelihood Ratio (LLR) Threshold Override (blank = calibrated JSON)</label>
+          <input type="text" id="llrOverride" placeholder="auto (1.5 multimodal / 2.0 visual)" />
+        </div>
+        <div class="field">
+          <label>8. Static Occluder Preset</label>
+          <select id="camPreset">
+            <option value="">Auto from clip preset</option>
+            <option value="ch093">ch093 Center Metal Pole (x=920, w=90)</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:16px; display:flex; gap:12px; align-items:center;">
+        <button class="btn" id="startRunBtn" onclick="startPipelineJob()">Run Multimodal PCFG Pipeline</button>
+        <span id="jobStatus" style="font-size:13px; color:#93c5fd; font-weight:600;"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Live Execution Log</h2>
+      <div class="log-box" id="jobLog">Ready. Configure your video/audio above and click "Run Multimodal PCFG Pipeline".</div>
+    </div>
+  </section>
+
+  <!-- TAB 3: BENCHMARKS & FLOWCHART -->
+  <section id="tab-benchmarks" class="tab-pane">
+    <div class="fig-grid" id="figuresContainer"></div>
+  </section>
+</main>
+
+<script>
+let META = null;
+let CURRENT_RUN = null;
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+async function refreshMeta(selectFolder = null) {
+  const res = await fetch('/api/meta');
+  META = await res.json();
+
+  const runSel = document.getElementById('runSelect');
+  runSel.innerHTML = '';
+  META.runs.forEach(r => {
+    const opt = document.createElement('option');
+    opt.value = r.folder;
+    opt.textContent = `${r.seq_name}  (${r.mode_used} | ${r.stitches_accepted} stitches | ${(r.total_ms/1000).toFixed(1)}s)`;
+    runSel.appendChild(opt);
+  });
+
+  const clipSel = document.getElementById('clipPreset');
+  clipSel.innerHTML = '';
+  META.presets.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = p.label;
+    clipSel.appendChild(opt);
+  });
+
+  const figBox = document.getElementById('figuresContainer');
+  figBox.innerHTML = '';
+  META.figures.forEach(f => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<h2>${f.title}</h2><p class="card-sub">${f.subtitle}</p><div class="svg-frame"><img src="${f.url}" alt="${f.title}" /></div>`;
+    figBox.appendChild(card);
+  });
+
+  const target = selectFolder || (META.runs[0] ? META.runs[0].folder : null);
+  if (target) {
+    runSel.value = target;
+    await loadRun(target);
+  }
+}
+
+async function loadRun(folder) {
+  const res = await fetch('/api/runs/' + encodeURIComponent(folder));
+  if (!res.ok) return;
+  CURRENT_RUN = await res.json();
+  const rep = CURRENT_RUN.report;
+  const decs = CURRENT_RUN.decisions || [];
+
+  // Badges
+  const badges = document.getElementById('runMetaBadges');
+  badges.innerHTML = `
+    <span class="badge badge-blue">${rep.mode_used}</span>
+    <span class="badge badge-purple">${rep.backend_used} (${rep.device_used})</span>
+    <span class="badge badge-green">${rep.frames_processed} frames @ ${rep.effective_fps} FPS</span>
+  `;
+
+  // KPI cards
+  let evalHota = 'N/A', evalSub = 'No GT attached';
+  if (rep.evaluation && rep.evaluation.raw_bytetrack && rep.evaluation.calibrated_pcfg) {
+    const r = rep.evaluation.raw_bytetrack, p = rep.evaluation.calibrated_pcfg;
+    const dh = (p.HOTA - r.HOTA).toFixed(2);
+    evalHota = `${r.HOTA.toFixed(2)}% → ${p.HOTA.toFixed(2)}%`;
+    evalSub = `Δ HOTA ${dh >= 0 ? '+' : ''}${dh} pp | IDF1 ${r.IDF1.toFixed(2)}% → ${p.IDF1.toFixed(2)}% | IDSW ${r.IDSW} → ${p.IDSW}`;
+  }
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi" title="Number of raw ByteTrack tracklet IDs consolidated after calibrated PCFG stitching"><div class="k-label">Track Consolidation (Raw → Stitched)</div><div class="k-val">${rep.raw_unique_ids} → ${rep.stitched_unique_ids}</div><div class="k-sub">${rep.stitches_accepted} calibrated PCFG stitches</div></div>
+    <div class="kpi" title="Same-class competing occlusion conflicts solved globally via Hungarian (Kuhn-Munkres) 1-to-1 assignment"><div class="k-label">Multi-Impersonation Guard (Hungarian)</div><div class="k-val">${rep.multi_impersonation_resolved} Resolved</div><div class="k-sub">Kuhn–Munkres global 1-to-1 matching</div></div>
+    <div class="kpi" title="Higher Order Tracking Accuracy (HOTA), Identification F1-Score (IDF1), and Identity Switches (IDSW) vs. human-verified ground truth"><div class="k-label">Higher Order Tracking Accuracy (HOTA)</div><div class="k-val" style="font-size:17px;">${evalHota}</div><div class="k-sub">${evalSub}</div></div>
+    <div class="kpi" title="Time spent running CKY Viterbi PCFG parsing + Hungarian assignment across the full video"><div class="k-label">PCFG Parsing &amp; Stitch Latency</div><div class="k-val">${(rep.timings_ms.stage3_pcfg_stitch_ms || 0).toFixed(1)} ms</div><div class="k-sub">Total pipeline: ${(rep.timings_ms.total_ms/1000).toFixed(1)} s</div></div>
+  `;
+
+  // Video
+  const vid = document.getElementById('demoVideo');
+  if (CURRENT_RUN.video_url) {
+    vid.src = CURRENT_RUN.video_url;
+    vid.load();
+    document.getElementById('videoHint').textContent = `Audio: ${rep.audio_source}`;
+  } else {
+    vid.removeAttribute('src');
+    document.getElementById('videoHint').textContent = 'No video rendered for this run.';
+  }
+
+  // Acoustic timeline
+  const aWrap = document.getElementById('audioTimelineWrap');
+  const aBar = document.getElementById('audioBar');
+  const evs = rep.acoustic_events || [];
+  if (evs.length > 0 && rep.mode_used === 'multimodal') {
+    aWrap.style.display = 'block';
+    aBar.innerHTML = '';
+    const clipMax = rep.frames_processed / Math.max(rep.effective_fps || 10, 1);
+    evs.filter(e => e.start_sec < clipMax + 5).forEach(ev => {
+      const div = document.createElement('div');
+      div.className = `audio-seg seg-${ev.symbol}`;
+      div.title = `${ev.start_sec}s–${ev.end_sec}s | ${ev.symbol} (${ev.predicted_class}, conf=${ev.confidence}, ${ev.rms_db} dB)`;
+      div.innerHTML = `<span>${ev.symbol.replace('A_','')}</span><span style="font-size:9px;opacity:.85;">${ev.start_sec.toFixed(0)}s (${(ev.confidence*100).toFixed(0)}%)</span>`;
+      div.onclick = () => seekVideo(ev.start_sec);
+      aBar.appendChild(div);
+    });
+  } else {
+    aWrap.style.display = 'none';
+  }
+
+  // Stitch list & SVG parse trees
+  const list = document.getElementById('stitchList');
+  list.innerHTML = '';
+  if (decs.length === 0) {
+    list.innerHTML = '<div style="color:#94a3b8; font-size:13px; padding:12px;">No tracklets met the calibrated LLR threshold on this sequence.</div>';
+    document.getElementById('treeViewer').innerHTML = '<span style="color:#64748b;">No accepted stitches to display</span>';
+  } else {
+    decs.forEach((d, idx) => {
+      const el = document.createElement('div');
+      el.className = 'stitch-item' + (idx === 0 ? ' active' : '');
+      const miBadge = d.multi_impersonation_resolved ? '<span class="badge badge-amber">Multi-Impersonation</span>' : '';
+      const toks = (d.tokens || []).map(t => `<span class="tok ${t.startsWith('A_') ? 'aud' : ''}">${t}</span>`).join('');
+      el.innerHTML = `
+        <div class="stitch-top">
+          <span>#${d.stitch_index}: ID ${d.pre_id} (${d.pre_class}) → ID ${d.post_id}</span>
+          <span class="badge badge-green">LLR +${Number(d.llr).toFixed(2)}</span>
+        </div>
+        <div style="font-size:11.5px; color:#94a3b8; margin-top:4px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span>Gap: ${d.gap_sec}s (${d.gap_frames}f)</span>
+          <span class="badge badge-purple">${d.regime}</span>
+          ${miBadge}
+          <button class="btn secondary small" style="margin-left:auto;padding:2px 7px;font-size:10.5px;" onclick="event.stopPropagation(); seekVideo(${d.occlusion_start_sec});">Jump ${d.occlusion_start_sec}s</button>
+        </div>
+        <div class="tok-row">${toks}</div>
+      `;
+      el.onclick = () => selectStitch(d, el);
+      list.appendChild(el);
+    });
+    selectStitch(decs[0], list.firstChild);
+  }
+
+  // Eval & timings
+  const evalCard = document.getElementById('evalCard');
+  evalCard.style.display = 'block';
+  const evalTbl = document.getElementById('evalTable');
+  if (rep.evaluation) {
+    let html = '<tr><th>Method</th><th title="Higher Order Tracking Accuracy">HOTA (%)</th><th title="Detection Accuracy">DetA (%)</th><th title="Association Accuracy">AssA (%)</th><th title="Identification F1-Score">IDF1 (%)</th><th title="Multiple Object Tracking Accuracy">MOTA (%)</th><th title="Identity Switches (Lower = Better)">IDSW</th></tr>';
+    for (const [name, m] of Object.entries(rep.evaluation)) {
+      const hi = name === 'calibrated_pcfg' ? ' class="highlight"' : '';
+      html += `<tr${hi}><td>${name}</td><td>${m.HOTA.toFixed(2)}</td><td>${m.DetA.toFixed(2)}</td><td>${m.AssA.toFixed(2)}</td><td>${m.IDF1.toFixed(2)}</td><td>${m.MOTA.toFixed(2)}</td><td>${m.IDSW}</td></tr>`;
+    }
+    evalTbl.innerHTML = html;
+  } else {
+    evalTbl.innerHTML = '<tr><th>Multi-Object Tracking (MOT) Ground Truth</th></tr><tr><td style="text-align:left;color:#94a3b8;">No ground truth file attached to this run.</td></tr>';
+  }
+  const tTbl = document.getElementById('timingTable');
+  let thtml = '<tr><th>Pipeline Stage</th><th>Latency (ms)</th></tr>';
+  for (const [k, v] of Object.entries(rep.timings_ms || {})) {
+    const hi = k === 'total_ms' ? ' class="highlight"' : '';
+    thtml += `<tr${hi}><td>${k}</td><td>${Number(v).toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1})}</td></tr>`;
+  }
+  tTbl.innerHTML = thtml;
+}
+
+function selectStitch(d, el) {
+  document.querySelectorAll('.stitch-item').forEach(x => x.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.getElementById('treeHeader').textContent =
+    `Stitch #${d.stitch_index}: Track ${d.pre_id} (${d.pre_class}) → Track ${d.post_id} (${d.post_class}) | Regime=${d.regime} | LLR=+${Number(d.llr).toFixed(2)} | norm_err=${d.diagnostics.norm_err}`;
+  const tv = document.getElementById('treeViewer');
+  if (d.svg_url) {
+    tv.innerHTML = `<img src="${d.svg_url}" alt="CKY Parse Tree" />`;
+  } else {
+    tv.innerHTML = `<pre style="color:#0f172a;text-align:left;">${d.parse_tree_ascii || 'No tree'}</pre>`;
+  }
+}
+
+function togglePlay() {
+  const v = document.getElementById('demoVideo');
+  if (v.paused) v.play(); else v.pause();
+}
+function setSpeed(r) {
+  document.getElementById('demoVideo').playbackRate = r;
+  document.getElementById('speedBadge').textContent = r.toFixed(1) + 'x';
+}
+function seekVideo(sec) {
+  const v = document.getElementById('demoVideo');
+  v.currentTime = Math.max(0, sec);
+  v.play().catch(() => {});
+}
+
+async function startPipelineJob() {
+  const btn = document.getElementById('startRunBtn');
+  const status = document.getElementById('jobStatus');
+  const logBox = document.getElementById('jobLog');
+  btn.disabled = true;
+  status.textContent = 'Starting job...';
+  logBox.textContent = 'Submitting pipeline job...\n';
+
+  const fd = new FormData();
+  fd.append('clip_preset', document.getElementById('clipPreset').value);
+  fd.append('run_mode', document.getElementById('runMode').value);
+  fd.append('audio_preset', document.getElementById('audioPreset').value);
+  fd.append('seq_name', document.getElementById('seqName').value.trim());
+  fd.append('llr_threshold', document.getElementById('llrOverride').value.trim());
+  fd.append('camera_preset', document.getElementById('camPreset').value);
+  const vf = document.getElementById('uploadVideo').files[0];
+  if (vf) fd.append('video', vf);
+  const af = document.getElementById('uploadAudio').files[0];
+  if (af) fd.append('audio', af);
+
+  try {
+    const res = await fetch('/api/run', { method: 'POST', body: fd });
+    const data = await res.json();
+    const jobId = data.job_id;
+    const poll = setInterval(async () => {
+      const jr = await fetch('/api/jobs/' + jobId);
+      const j = await jr.json();
+      logBox.textContent = (j.logs || []).join('\n');
+      logBox.scrollTop = logBox.scrollHeight;
+      status.textContent = 'Status: ' + j.status.toUpperCase();
+      if (j.status === 'done') {
+        clearInterval(poll);
+        btn.disabled = false;
+        status.textContent = 'Finished! Opening in Visual Inspector...';
+        await refreshMeta(j.result_folder);
+        switchTab('inspector', document.querySelectorAll('.tab-btn')[0]);
+      } else if (j.status === 'error') {
+        clearInterval(poll);
+        btn.disabled = false;
+        status.textContent = 'Error: ' + j.error;
+      }
+    }, 1000);
+  } catch (e) {
+    btn.disabled = false;
+    status.textContent = 'Request failed: ' + e;
+  }
+}
+
+refreshMeta();
+</script>
+</body>
+</html>
